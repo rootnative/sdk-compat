@@ -1341,7 +1341,7 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@rootnative/web-metro@0.0.10":
+"@rootnative/web-metro@~0.0.10":
   version "0.0.10"
   resolved "https://registry.yarnpkg.com/@rootnative/web-metro/-/web-metro-0.0.10.tgz#d14663f66c352be784b58b6c3970909f0dc68812"
   integrity sha512-DS1URrehG84g3woolLMxRl2U08cpWLrzKD960yc9/hRnHY49ADqzFjtLzRZc0DrUIm8D4jdsxxuT+y8znG8MEg==

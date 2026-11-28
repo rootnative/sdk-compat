@@ -7,7 +7,7 @@
     "bundle:web": "rootnative-web build --output-dir dist-web"
   },
   "dependencies": {
-    "@rootnative/web-metro": "0.0.10",
+    "@rootnative/web-metro": "~0.0.10",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",

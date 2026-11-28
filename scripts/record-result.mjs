@@ -12,7 +12,7 @@
  * Usage:
  *   node scripts/record-result.mjs --fixture sdk-57 --spec @rootnative/inertia@0.0.12 \
  *     --peers success --no-expo success --bundle success --bundle-web failure \
- *     [--tarball <artifact>] [--out results]
+ *     [--tarball <artifact>] [--runtime <artifact>] [--out results]
  *
  * The four outcome flags take a GitHub `steps.<id>.outcome` value: success,
  * failure, cancelled or skipped. A check that can't apply to the fixture gets
@@ -37,6 +37,7 @@ if (!fixture || !spec) {
   process.exit(2)
 }
 const tarball = arg('--tarball') || ''
+const runtimeArtifact = arg('--runtime') || ''
 const out = arg('--out') || 'results'
 
 const outcome = (value) =>
@@ -79,8 +80,12 @@ const result = {
       'react-native-reanimated',
       'react-native-worklets',
       '@react-native-community/cli',
+      '@rootnative/web-metro',
     ].map((name) => [name, installedVersion(dir, name)]),
   ),
+  runtimeFrom: runtimeArtifact
+    ? `artifact ${runtimeArtifact}`
+    : 'fixture lockfile',
   cells: {
     peers: outcome(arg('--peers')),
     'no-expo': isExpoApp ? 'n/a' : outcome(arg('--no-expo')),

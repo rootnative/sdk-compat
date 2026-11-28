@@ -1,22 +1,35 @@
 #!/usr/bin/env bash
 # Run one matrix cell locally, in the same order compat.yml runs it.
 #
-# Usage: scripts/run-cell.sh <fixture> <spec-or-tarball> [tarball...]
+# Usage: scripts/run-cell.sh [--runtime <tarball>]... <fixture> <spec-or-tarball> [tarball...]
 #   scripts/run-cell.sh sdk-57 @rootnative/inertia@0.0.12
 #   scripts/run-cell.sh sdk-57 ../inertia/packages/core/rootnative-inertia-0.0.10.tgz
 #   scripts/run-cell.sh sdk-58 ../ui/pack/rootnative-components-0.0.0-alpha.28.tgz \
 #     ../ui/pack/rootnative-core-0.0.0-alpha.28.tgz
 #   scripts/run-cell.sh rn-cli-0.88 @rootnative/inertia@0.0.30
+#   scripts/run-cell.sh --runtime ../web/pack/rootnative-web-0.0.10.tgz \
+#     --runtime ../web/pack/rootnative-web-metro-0.0.10.tgz \
+#     rn-cli-0.88 @rootnative/components@latest
 #
 # Each extra tarball is a package that releases with the candidate. It is
 # installed beside the candidate, as the CI gate installs every tarball of its
 # artifact, so that peer does not come from the registry.
 #
+# Each --runtime tarball replaces a package of the fixture's runtime, as the CI
+# gate installs a runtime-artifact. See scripts/install-runtime.mjs.
+#
 # The fixture's package.json and yarn.lock are restored afterwards, because a
 # fixture pins the SDK runtime only and must never record the candidate.
 set -euo pipefail
 
-USAGE="usage: run-cell.sh <fixture> <spec-or-tarball> [tarball...]"
+USAGE="usage: run-cell.sh [--runtime <tarball>]... <fixture> <spec-or-tarball> [tarball...]"
+RUNTIME=()
+while [ "${1:-}" = "--runtime" ]; do
+  TGZ="${2:?$USAGE}"
+  [ -f "$TGZ" ] || { echo "no such tarball: $TGZ"; exit 1; }
+  RUNTIME+=("$(cd "$(dirname "$TGZ")" && pwd)/$(basename "$TGZ")")
+  shift 2
+done
 FIXTURE="${1:?$USAGE}"
 SPEC="${2:?$USAGE}"
 shift 2
@@ -68,6 +81,11 @@ node "$ROOT/scripts/check-range.mjs" "$SPEC" || STATUS=1
 
 echo "==> install runtime"
 (cd "$DIR" && yarn install --frozen-lockfile >/dev/null)
+
+if [ ${#RUNTIME[@]} -gt 0 ]; then
+  echo "==> install runtime candidate"
+  (cd "$ROOT" && node scripts/install-runtime.mjs "$FIXTURE" "${RUNTIME[@]}")
+fi
 
 # The guarded expansion: bash 3.2 on macOS fails on an empty array with -u.
 echo "==> install candidate: $TARGET ${SIBLINGS[*]+${SIBLINGS[*]}}"

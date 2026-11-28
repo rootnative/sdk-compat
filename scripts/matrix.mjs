@@ -11,6 +11,7 @@
  *              combination a new consumer would actually resolve today.
  *
  * Usage: node scripts/matrix.mjs [--package <name>] [--version <spec>]
+ *                                [--fixtures <name,name>]
  */
 
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
@@ -56,7 +57,23 @@ if (unclaimed.length) {
   )
 }
 
-const fixtures = [...new Set(names.flatMap((n) => claimed(n)))].sort()
+const claimedFixtures = [...new Set(names.flatMap((n) => claimed(n)))].sort()
+
+// A caller can narrow the cells, but not add one. `web` gates a runtime that
+// only the CLI fixture has, so it names that fixture. A named fixture that the
+// library doesn't claim would run a documented boundary.
+const only = (arg('--fixtures') ?? '')
+  .split(',')
+  .map((name) => name.trim())
+  .filter(Boolean)
+const notClaimed = only.filter((f) => !claimedFixtures.includes(f))
+if (notClaimed.length) {
+  throw new Error(
+    `--fixtures names cells that ${names.join(', ')} doesn't claim: ${notClaimed.join(', ')}. ` +
+      `support.json claims: ${claimedFixtures.join(', ')}.`,
+  )
+}
+const fixtures = only.length ? [...new Set(only)].sort() : claimedFixtures
 
 // A claimed fixture with no directory would silently shrink the matrix, so a
 // typo would read as a pass.

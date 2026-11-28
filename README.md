@@ -26,6 +26,7 @@ other — every fixture owns its lockfile and resolves its own runtime.
     scripts/check-range.mjs  does the declared range promise the impossible?
     scripts/matrix.mjs       fixtures x specs, for CI
     scripts/run-cell.sh      run one cell locally, same order as CI
+    scripts/install-runtime.mjs  a runtime candidate in place of a fixture pin
     peer-exceptions.json     suppressions, each with its evidence
     support.json             what the matrix has actually proven
 
@@ -78,6 +79,31 @@ and the range audit reads the one of `package`. Put the packages that release
 together in one artifact: `ui` packs `core` beside `components`. Without it,
 `install-peers` takes `core` from the registry, where the last release can
 declare the previous SDK band.
+
+**A runtime candidate.** `web` gates `@rootnative/web-metro` with the same
+workflow. Its artifact holds the tarballs of `@rootnative/web` and
+`@rootnative/web-metro`, and it calls the workflow once for each library:
+
+```yaml
+  compat:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ["@rootnative/inertia", "@rootnative/components", "@rootnative/core", "@rootnative/icons"]
+    uses: rootnative/sdk-compat/.github/workflows/compat.yml@main
+    with:
+      package: ${{ matrix.package }}
+      runtime-artifact: candidate-web
+      fixtures: rn-cli-0.88
+      enforce-range: false
+```
+
+Each tarball of `runtime-artifact` replaces a package that the fixture pins,
+and the library at `latest` runs on it. The cell fails when the fixture
+doesn't have that package. `fixtures` keeps only the cells it names, and it
+fails when it names a fixture that the library doesn't claim. The range of the
+library isn't what `web` changes, so `web` doesn't enforce it.
 
 **`schedule`** — Mondays 06:00 UTC, and the reason this repository exists.
 Nothing in our repositories changes, yet the answer does. It resolves fresh,
@@ -195,6 +221,18 @@ helper loads the browser build of each library, as Expo does, so the CLI cell
 covers the `dist/` of `inertia` too. The fixture pins `web-metro` and
 `react-dom` as its web runtime, as `sdk-58` pins `react-native-web` and
 `react-dom`. A fixture with no `bundle:web` script still gets `n/a`.
+
+**A runtime candidate goes in through `resolutions`.** The `web-metro` tarball
+depends on the exact version of `@rootnative/web`. Before the release bump,
+that version is on npm. On 2026-11-28, `yarn add` of both tarballs put the npm
+copy of `@rootnative/web` under `web-metro`, and `web-metro` loaded it in place
+of the candidate. A gate on that tree passes on the old runtime.
+`install-runtime.mjs` writes a `resolutions` entry for each package of the
+artifact and runs `yarn install`. Then each dependency on the package takes the
+tarball, each lockfile entry of it is a `file:` entry, and the `yarn add` of
+`install-peers` keeps it. The fixture pins `web-metro` with a tilde, as
+`sdk-58` pins `react-native-web`, so the Monday drift run takes each new
+release.
 
 **`check-no-expo` keeps a CLI fixture free of Expo.** `install-peers` adds each
 required peer that is absent, so a library with an Expo peer gets Expo installed
@@ -341,6 +379,11 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
 - **A web bundle in the CLI cell since 2026-11-28.** `rn-cli-0.88` builds its
   web target with `@rootnative/web-metro` `0.0.10`. All four cells passed on a
   laptop. The next release gate or Monday drift run is its first CI run.
+- **A runtime candidate since 2026-11-28.** `compat.yml` takes
+  `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
+  `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
+  `0.0.10` tarballs packed from `web`, the cells of `inertia` `0.0.30` and
+  `components`, `core` and `icons` `0.0.4` passed on a laptop.
 - **The workflow runs on GitHub.** The first run failed because every checkout
   took the caller's repository; commit `83f8628` names `rootnative/sdk-compat`
   on each checkout. The `inertia` cells for `0.0.11` came from its candidate

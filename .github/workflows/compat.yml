@@ -50,6 +50,22 @@ on:
         required: false
         type: boolean
         default: true
+      runtime-artifact:
+        description: >-
+          Name of an artifact from the SAME workflow run holding the `npm pack`
+          tarballs of a runtime candidate, such as @rootnative/web and
+          @rootnative/web-metro from `web`. Each tarball replaces a package that
+          the fixture pins, and `package` then runs on that runtime.
+        required: false
+        type: string
+        default: ""
+      fixtures:
+        description: >-
+          Comma-separated fixtures to run, out of those that `package` claims.
+          Empty runs every claimed fixture.
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       package:
@@ -115,11 +131,14 @@ jobs:
       # specs fall back to every library in support.json at `latest`.
       - name: Compute matrix
         id: matrix
+        env:
+          FIXTURES: ${{ inputs.fixtures }}
         run: |
           if [ -n "${{ inputs.package }}" ]; then
             node scripts/matrix.mjs \
               --package '${{ inputs.package }}' \
-              --version '${{ inputs.version }}'
+              --version '${{ inputs.version }}' \
+              --fixtures "$FIXTURES"
           else
             node scripts/matrix.mjs
           fi
@@ -214,6 +233,13 @@ jobs:
           name: ${{ inputs.tarball-artifact }}
           path: candidate
 
+      - name: Download runtime candidate
+        if: inputs.runtime-artifact != ''
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ${{ inputs.runtime-artifact }}
+          path: runtime
+
       # Drift mode. A committed lockfile makes the PR gate reproducible, which
       # is what you want when testing your own change, but it also freezes the
       # ecosystem — and upstream moving is the failure this repository exists to
@@ -230,6 +256,14 @@ jobs:
           else
             yarn install
           fi
+
+      # A runtime candidate replaces a package that the fixture pins, and the
+      # candidate below then runs on it. A plain `yarn add` would keep the npm
+      # copy of a dependency with the same version; install-runtime.mjs says
+      # why and how it prevents that.
+      - name: Install runtime candidate
+        if: inputs.runtime-artifact != ''
+        run: node scripts/install-runtime.mjs '${{ matrix.fixture }}' "$GITHUB_WORKSPACE"/runtime/*.tgz
 
       # The fixture pins the SDK runtime only. The candidate goes on top, so one
       # fixture serves every library and every version. Every tarball of the
@@ -311,6 +345,7 @@ jobs:
           FIXTURE: ${{ matrix.fixture }}
           SPEC: ${{ matrix.spec }}
           TARBALL: ${{ inputs.tarball-artifact }}
+          RUNTIME: ${{ inputs.runtime-artifact }}
           PEERS: ${{ steps.peers.outcome }}
           NO_EXPO: ${{ steps.no-expo.outcome }}
           BUNDLE: ${{ steps.bundle.outcome }}
@@ -318,14 +353,25 @@ jobs:
         run: |
           node scripts/record-result.mjs \
             --fixture "$FIXTURE" --spec "$SPEC" --tarball "$TARBALL" \
+            --runtime "$RUNTIME" \
             --peers "$PEERS" --no-expo "$NO_EXPO" --bundle "$BUNDLE" \
             --bundle-web "$BUNDLE_WEB" --out results
+
+      # One caller run can call this workflow once for each package, and each
+      # call has job index 0. An artifact name must be unique in the run, so
+      # the name carries the spec.
+      - name: Name the result
+        id: result-name
+        if: always()
+        env:
+          SPEC: ${{ matrix.spec }}
+        run: echo "spec=$(printf '%s' "$SPEC" | tr -c 'A-Za-z0-9._-' '_')" >> "$GITHUB_OUTPUT"
 
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: compat-result-${{ matrix.fixture }}-${{ strategy.job-index }}
+          name: compat-result-${{ matrix.fixture }}-${{ steps.result-name.outputs.spec }}
           path: results/*.json
           if-no-files-found: error
           retention-days: 90
