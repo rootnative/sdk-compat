@@ -378,12 +378,15 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   The `core` cell has run on a laptop only, until the next drift run.
 - **A web bundle in the CLI cell since 2026-11-28.** `rn-cli-0.88` builds its
   web target with `@rootnative/web-metro` `0.0.10`. All four cells passed on a
-  laptop. The next release gate or Monday drift run is its first CI run.
+  laptop, then in the first CI run, the `compat.yml` of `web` (46162586572).
+  `support.json` records them. On a laptop, the built app also renders in
+  Chromium for each of the four, with no console warning or error.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
   `0.0.10` tarballs packed from `web`, the cells of `inertia` `0.0.30` and
-  `components`, `core` and `icons` `0.0.4` passed on a laptop.
+  `components`, `core` and `icons` `0.0.4` passed on a laptop, and then in
+  the CI of `web` (46162586572).
 - **The workflow runs on GitHub.** The first run failed because every checkout
   took the caller's repository; commit `83f8628` names `rootnative/sdk-compat`
   on each checkout. The `inertia` cells for `0.0.11` came from its candidate
