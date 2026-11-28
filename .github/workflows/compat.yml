@@ -287,8 +287,9 @@ jobs:
 
       # Assertion 4. The web export takes the `import` condition instead and is
       # the only one that loads dist/ — where the alpha.10 worklet crash lived.
-      # A React Native CLI fixture has no web target and no `bundle:web`
-      # script. The step then bundles nothing, and the record says n/a.
+      # A React Native CLI fixture bundles its web target with
+      # @rootnative/web-metro, which loads the browser build too. A fixture
+      # with no `bundle:web` script bundles nothing, and the record says n/a.
       - name: Bundle web
         id: bundle-web
         working-directory: fixtures/${{ matrix.fixture }}

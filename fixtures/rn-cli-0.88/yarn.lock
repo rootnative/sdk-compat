@@ -1341,6 +1341,21 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
+"@rootnative/web-metro@0.0.10":
+  version "0.0.10"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-metro/-/web-metro-0.0.10.tgz#d14663f66c352be784b58b6c3970909f0dc68812"
+  integrity sha512-DS1URrehG84g3woolLMxRl2U08cpWLrzKD960yc9/hRnHY49ADqzFjtLzRZc0DrUIm8D4jdsxxuT+y8znG8MEg==
+  dependencies:
+    "@rootnative/web" "0.0.10"
+    babel-plugin-react-native-web "0.21.4"
+
+"@rootnative/web@0.0.10":
+  version "0.0.10"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.0.10.tgz#ccf761b02724351936d242f7b261c6ed622973c6"
+  integrity sha512-xVogaB1mp0hPr3zCmHk7NJlzjJGSElyk2Jyt1SuhufM9kBgLClmcmTgwtr6YamELaDmvRExGACnXr46/gKU8MQ==
+  dependencies:
+    "@react-native/normalize-colors" "0.88.1"
+
 "@sideway/address@^4.1.5":
   version "4.1.5"
   resolved "https://registry.yarnpkg.com/@sideway/address/-/address-4.1.5.tgz#4bc149a0076623ced99ca8208ba780d65a99b9d5"
@@ -1543,6 +1558,11 @@ babel-plugin-polyfill-regenerator@^0.6.5, babel-plugin-polyfill-regenerator@^0.6
   integrity sha512-M762rNHfSF1EV3SLtnCJXFoQbbIIz0OyRwnCmV0KPC7qosSfCO0QLTSuJX3ayAebubhE6oYBAYPrBA5ljowaZg==
   dependencies:
     "@babel/helper-define-polyfill-provider" "^0.6.8"
+
+babel-plugin-react-native-web@0.21.4:
+  version "0.21.4"
+  resolved "https://registry.yarnpkg.com/babel-plugin-react-native-web/-/babel-plugin-react-native-web-0.21.4.tgz#8d65d0b23cde34b6440e9fa833adc174b8990d3b"
+  integrity sha512-FSclsDTGi5EcvpbW3TM7s8GLWwQqo5wI9zQqJr2m0IoJRenSkp1+bVvdeZXTNznI5Ms9Bry7DLBR+C5Shb9gtw==
 
 babel-plugin-transform-flow-enums@^0.0.2:
   version "0.0.2"
@@ -3064,6 +3084,13 @@ react-devtools-core@^6.1.5:
     shell-quote "^1.6.1"
     ws "^7"
 
+react-dom@19.3.0:
+  version "19.3.0"
+  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.3.0.tgz#a0ff19161d7f4e9be5469a07278b0c06e00f9001"
+  integrity sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==
+  dependencies:
+    scheduler "^0.28.0"
+
 react-is@^18.0.0:
   version "18.3.1"
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-18.3.1.tgz#e83557dc12eae63a99e003a46388b1dcbb44db7e"
@@ -3254,7 +3281,7 @@ safe-buffer@5.2.1, safe-buffer@~5.2.0:
   resolved "https://registry.yarnpkg.com/safer-buffer/-/safer-buffer-2.1.2.tgz#44fa161b0187b9549dd84bb91802f9bd8385cd6a"
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
-scheduler@0.28.0:
+scheduler@0.28.0, scheduler@^0.28.0:
   version "0.28.0"
   resolved "https://registry.yarnpkg.com/scheduler/-/scheduler-0.28.0.tgz#03d3ca348aeaf8b7502f64468f217b27523f9695"
   integrity sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==

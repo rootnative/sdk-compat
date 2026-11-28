@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "bundle": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output dist/index.android.bundle --assets-dest dist"
+    "bundle": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output dist/index.android.bundle --assets-dest dist",
+    "bundle:web": "rootnative-web build --output-dir dist-web"
   },
   "dependencies": {
+    "@rootnative/web-metro": "0.0.10",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-reanimated": "~4.7.1",
     "react-native-worklets": "0.13.0"

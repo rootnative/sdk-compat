@@ -91,8 +91,9 @@ bundle() {
   log="$(mktemp)"
   echo "==> $label"
   if (cd "$DIR" && yarn "$script") >"$log" 2>&1; then
-    # Expo prints "Bundled", and the React Native CLI prints "Done writing".
-    grep -E "Bundled|Done writing bundle output" "$log" || true
+    # Expo prints "Bundled", the React Native CLI prints "Done writing", and
+    # rootnative-web prints "Wrote".
+    grep -E "Bundled|Done writing bundle output|^Wrote " "$log" || true
   else
     # Metro reports a failed resolution over many lines. An earlier version
     # piped this through grep and printed nothing at all when it failed.

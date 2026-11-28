@@ -20,7 +20,7 @@ other — every fixture owns its lockfile and resolves its own runtime.
     .github/workflows/compat.yml
     fixtures/sdk-57/         Expo 57 · RN 0.86 · Reanimated 4.5 · worklets 0.10
     fixtures/sdk-58/         Expo 58 · RN 0.88 · Reanimated 4.7 · worklets 0.13
-    fixtures/rn-cli-0.88/    RN CLI 20.2 · RN 0.88 · Reanimated 4.7 · worklets 0.13, no Expo
+    fixtures/rn-cli-0.88/    RN CLI 20.2 · RN 0.88 · Reanimated 4.7 · worklets 0.13 · web-metro 0.0.10, no Expo
     scripts/check-peers.mjs  is the installed tree valid?
     scripts/check-no-expo.mjs  does a fixture with no Expo stay without it?
     scripts/check-range.mjs  does the declared range promise the impossible?
@@ -185,12 +185,16 @@ fixture has no `android/` and no `ios/` folder: `react-native bundle` needs
 neither, and it doesn't run Hermes. Its Babel config adds
 `react-native-worklets/plugin` by hand, as the docs tell a CLI app to do.
 
-**A CLI fixture has no web bundle.** A CLI app has no web target. Its web path
-is Vite with `@rootnative/web` or react-native-web, which is a different host
-and needs a fixture of its own. The runner skips `bundle:web` when a fixture has
-no such script, and the record says `n/a`. On native, `components` and `core`
-resolve to `dist/` too, so the CLI cell still covers their built output. The
-`dist/` of `inertia` stays covered by the web bundle of the Expo fixture.
+**A CLI fixture bundles the web with `@rootnative/web-metro`.** Until
+2026-11-28 a CLI app had no web target on Metro, and the cell skipped
+`bundle:web`. `@rootnative/web-metro` `0.0.10` gives a CLI app a web platform
+on its own Metro, with no Expo. So the fixture now uses the setup that the docs
+of `@rootnative/web` give a CLI app: `withRootNative` around the Metro config,
+an `index.web.js`, and `rootnative-web build` as `bundle:web`. On the web, the
+helper loads the browser build of each library, as Expo does, so the CLI cell
+covers the `dist/` of `inertia` too. The fixture pins `web-metro` and
+`react-dom` as its web runtime, as `sdk-58` pins `react-native-web` and
+`react-dom`. A fixture with no `bundle:web` script still gets `n/a`.
 
 **`check-no-expo` keeps a CLI fixture free of Expo.** `install-peers` adds each
 required peer that is absent, so a library with an Expo peer gets Expo installed
@@ -214,13 +218,13 @@ Each package passes every assertion on the fixtures it claims:
 | Package                  | Fixture     | range | peers               | no-expo | bundle | bundle:web |
 | ------------------------ | ----------- | ----- | ------------------- | ------- | ------ | ---------- |
 | `@rootnative/inertia`    | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/inertia`    | rn-cli-0.88 | pass  | pass                | pass    | pass   | n/a        |
+| `@rootnative/inertia`    | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
 | `@rootnative/components` | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/components` | rn-cli-0.88 | pass  | pass                | pass    | pass   | n/a        |
+| `@rootnative/components` | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
 | `@rootnative/core`       | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/core`       | rn-cli-0.88 | pass  | pass                | pass    | pass   | n/a        |
+| `@rootnative/core`       | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
 | `@rootnative/icons`      | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/icons`      | rn-cli-0.88 | pass  | pass                | pass    | pass   | n/a        |
+| `@rootnative/icons`      | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
 
 All three claim `sdk-58` (2026-10-23): `inertia` from its `0.0.20` candidate,
 `components` and `core` from their `0.0.0-alpha.29` candidates, built from
@@ -237,6 +241,13 @@ documented boundary: `inertia` `0.0.11` to `0.0.19` and `components`
 the `core` candidate next to it, from the same artifact in CI or as an extra
 tarball to `run-cell.sh`. Otherwise `install-peers` resolves `@rootnative/core`
 from the registry, where the previous release still declares the old band.
+
+**The web bundle of the CLI cell passed on a laptop.** On 2026-11-28,
+`run-cell.sh` ran `inertia` `0.0.30` and `components`, `core` and `icons`
+`0.0.4` on `rn-cli-0.88` with `web-metro` `0.0.10`. Each `bundle:web` passed.
+A source map of the `inertia` web bundle lists 14 files of `inertia`, all from
+`dist/`, and 58 files of `@rootnative/web`, with no react-native-web. CI
+hasn't run this step yet.
 
 **One device run backs the CLI cell.** A cell proves that Metro resolves and
 transforms a package. It doesn't prove that an app starts. On 2026-11-27 an
@@ -327,6 +338,9 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   release gate of `inertia` and `ui` and in the Monday drift run. The first CI
   runs (45843127821 and 45843133890) passed for `inertia` and `components`.
   The `core` cell has run on a laptop only, until the next drift run.
+- **A web bundle in the CLI cell since 2026-11-28.** `rn-cli-0.88` builds its
+  web target with `@rootnative/web-metro` `0.0.10`. All four cells passed on a
+  laptop. The next release gate or Monday drift run is its first CI run.
 - **The workflow runs on GitHub.** The first run failed because every checkout
   took the caller's repository; commit `83f8628` names `rootnative/sdk-compat`
   on each checkout. The `inertia` cells for `0.0.11` came from its candidate
