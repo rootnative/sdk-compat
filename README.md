@@ -280,12 +280,13 @@ the `core` candidate next to it, from the same artifact in CI or as an extra
 tarball to `run-cell.sh`. Otherwise `install-peers` resolves `@rootnative/core`
 from the registry, where the previous release still declares the old band.
 
-**The web bundle of the CLI cell passed on a laptop.** On 2026-11-28,
-`run-cell.sh` ran `inertia` `0.0.30` and `components`, `core` and `icons`
-`0.0.4` on `rn-cli-0.88` with `web-metro` `0.0.10`. Each `bundle:web` passed.
-A source map of the `inertia` web bundle lists 14 files of `inertia`, all from
-`dist/`, and 58 files of `@rootnative/web`, with no react-native-web. CI
-hasn't run this step yet.
+**The web bundle of the CLI cell passed on a laptop and in CI.** On
+2026-11-28, `run-cell.sh` ran `inertia` `0.0.30` and `components`, `core` and
+`icons` `0.0.4` on `rn-cli-0.88` with `web-metro` `0.0.10`. Each `bundle:web`
+passed. A source map of the `inertia` web bundle lists 14 files of `inertia`,
+all from `dist/`, and 58 files of `@rootnative/web`, with no react-native-web.
+The same four cells passed in CI the same day, in the `compat.yml` run of
+`web` (46162586572), with the same web bundle hashes as the laptop.
 
 **One device run backs the CLI cell.** A cell proves that Metro resolves and
 transforms a package. It doesn't prove that an app starts. On 2026-11-27 an
