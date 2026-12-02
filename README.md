@@ -234,6 +234,16 @@ tarball, each lockfile entry of it is a `file:` entry, and the `yarn add` of
 `sdk-58` pins `react-native-web`, so the Monday drift run takes each new
 release.
 
+**A runtime package that the fixture lists itself takes the tarball too.** On
+2026-12-02, after the `web` `0.0.11` release bump, the candidate had a version
+that the fixture's lockfile didn't have. `yarn install` gave the `resolutions`
+entry its own lockfile entry, but kept the fixture's
+`@rootnative/web-metro@~0.0.10` entry on npm `0.0.10`, and `node_modules` had
+`0.0.10`. The lockfile check stopped each CLI cell (`web` Compat run
+46906676582). So `install-runtime.mjs` also writes the tarball as the spec of
+that dependency. It writes each `file:` path relative to the fixture, as yarn
+stores a dependency's path, so the two specs give one lockfile entry.
+
 **`check-no-expo` keeps a CLI fixture free of Expo.** `install-peers` adds each
 required peer that is absent, so a library with an Expo peer gets Expo installed
 into a CLI fixture. The peer check and the bundle can still pass.

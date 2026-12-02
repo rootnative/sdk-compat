@@ -10,13 +10,15 @@
  * bump that version is on npm. Yarn then puts the npm copy under web-metro,
  * and the bundle loads it in place of the candidate. A `resolutions` entry for
  * each package of the artifact sends every dependency on it to the tarball.
+ * Yarn doesn't apply `resolutions` to a package that the fixture lists itself,
+ * so that dependency gets the tarball as its own spec.
  *
  * Usage: node scripts/install-runtime.mjs <fixture> <tarball>...
  */
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 
 const [fixture, ...tarballs] = process.argv.slice(2)
 if (!fixture || tarballs.length === 0) {
@@ -56,7 +58,12 @@ const candidates = tarballs.map((tarball) => {
     ['-xzOf', tarball, 'package/package.json'],
     { encoding: 'utf8' },
   )
-  return { name: JSON.parse(manifest).name, file: resolve(tarball) }
+  // Relative to the fixture: yarn writes a dependency's `file:` path that way,
+  // and the same spec in both fields gives one lockfile entry.
+  return {
+    name: JSON.parse(manifest).name,
+    file: relative(dir, resolve(tarball)),
+  }
 })
 
 // A runtime candidate replaces a package of the runtime. A package that the
@@ -78,6 +85,13 @@ manifest.resolutions = {
   ...Object.fromEntries(
     candidates.map(({ name, file }) => [name, `file:${file}`]),
   ),
+}
+for (const field of ['dependencies', 'devDependencies']) {
+  for (const { name, file } of candidates) {
+    if (manifest[field]?.[name] !== undefined) {
+      manifest[field][name] = `file:${file}`
+    }
+  }
 }
 writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n')
 
