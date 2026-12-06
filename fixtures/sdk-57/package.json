@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "bundle": "expo export --platform android --no-bytecode --output-dir dist",
+    "bundle:ios": "expo export --platform ios --no-bytecode --output-dir dist",
     "bundle:web": "expo export --platform web --output-dir dist-web"
   },
   "dependencies": {
