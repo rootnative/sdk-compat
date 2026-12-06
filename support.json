@@ -106,6 +106,7 @@
           "cellsFrom": "published tarball, @rootnative/inertia@0.0.12 from the registry",
           "cellsRunOn": "2026-09-21",
           "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "iosCell": "bundle:ios, 2026-12-06: scripts/run-cell.sh sdk-57 @rootnative/inertia@0.0.12, run locally (macOS, node 24.14.1, yarn 1.22.22) on sdk-compat e892109, with the published tarball from the registry. The fixture lockfile is the same as on 2026-09-21. Range, peers, bundle and bundle:web passed again. The counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. That export gave the same Android and web counts as the 2026-09-21 run.",
           "sdk-54": {
             "peers": "not run — out of the declared band, by design",
             "bundle": "n/a",
@@ -114,6 +115,7 @@
           "sdk-57": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.10.1 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "bundle": "pass — Android, 1004 modules",
+            "bundle:ios": "pass — 1006 modules (see iosCell)",
             "bundle:web": "pass — 571 modules"
           }
         },
