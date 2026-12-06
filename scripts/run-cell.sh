@@ -105,13 +105,23 @@ echo "==> no Expo runtime"
 node "$ROOT/scripts/check-no-expo.mjs" "fixtures/$FIXTURE"
 
 bundle() {
-  local script="$1" label="$2" log
+  local script="$1" label="$2" log modules
   log="$(mktemp)"
   echo "==> $label"
+  # The Android and iOS bundles share an output folder. Start each bundle
+  # with none, so the module count below reads this bundle only.
+  rm -rf "$DIR/dist" "$DIR/dist-web"
   if (cd "$DIR" && yarn "$script") >"$log" 2>&1; then
     # Expo prints "Bundled", the React Native CLI prints "Done writing", and
-    # rootnative-web prints "Wrote".
-    grep -E "Bundled|Done writing bundle output|^Wrote " "$log" || true
+    # rootnative-web prints "Wrote". Expo also prints "(N modules)", but N
+    # depends on the Metro cache, and a warm cache prints too low a number.
+    # So drop it, and count the __d( calls (one for each module) in the files.
+    grep -E "Bundled|Done writing bundle output|^Wrote " "$log" |
+      while IFS= read -r line; do echo "${line% (* modules)}"; done || true
+    modules="$(find "$DIR/dist" "$DIR/dist-web" -type f \
+      \( -name '*.js' -o -name '*.bundle' -o -name '*.jsbundle' \) \
+      -exec cat {} + 2>/dev/null | grep -o '__d(' | wc -l | tr -d ' ')" || true
+    echo "$modules modules (__d( calls in the bundle)"
   else
     # Metro reports a failed resolution over many lines. An earlier version
     # piped this through grep and printed nothing at all when it failed.

@@ -226,8 +226,8 @@ runner. A fixture with no `bundle:ios` script gets `n/a`.
 of `core` `0.0.6` on `sdk-58` printed 1036 and then 919 modules, and two
 Android exports printed 892 and 901. Each iOS bundle held 1036 `__d(` calls,
 and each Android bundle 1034. So each count in `support.json` comes from the
-bundle file, not from the log. `run-cell.sh` deletes the bundle when it ends,
-so count in a separate export.
+bundle file, not from the log. `run-cell.sh` prints that count after each
+bundle, and drops the count from the Expo log line.
 
 **A CLI fixture bundles the web with `@rootnative/web-metro`.** Until
 2026-11-28 a CLI app had no web target on Metro, and the cell skipped
