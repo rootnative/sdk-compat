@@ -221,6 +221,14 @@ ios` in the CLI fixture, and `expo export --platform ios --no-bytecode` in an
 Expo fixture. Neither needs an `ios/` folder, so both run on the Ubuntu
 runner. A fixture with no `bundle:ios` script gets `n/a`.
 
+**A module count is the `__d(` calls in the bundle file.** The count that
+`expo export` prints depends on the Metro cache. On 2026-12-06, two iOS exports
+of `core` `0.0.6` on `sdk-58` printed 1036 and then 919 modules, and two
+Android exports printed 892 and 901. Each iOS bundle held 1036 `__d(` calls,
+and each Android bundle 1034. So each count in `support.json` comes from the
+bundle file, not from the log. `run-cell.sh` deletes the bundle when it ends,
+so count in a separate export.
+
 **A CLI fixture bundles the web with `@rootnative/web-metro`.** Until
 2026-11-28 a CLI app had no web target on Metro, and the cell skipped
 `bundle:web`. `@rootnative/web-metro` `0.0.10` gives a CLI app a web platform
@@ -273,16 +281,16 @@ managed app. The bundle of the Expo fixture covers it.
 
 Each package passes every assertion on the fixtures it claims:
 
-| Package                  | Fixture     | range | peers               | no-expo | bundle | bundle:web |
-| ------------------------ | ----------- | ----- | ------------------- | ------- | ------ | ---------- |
-| `@rootnative/inertia`    | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/inertia`    | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
-| `@rootnative/components` | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/components` | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
-| `@rootnative/core`       | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/core`       | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
-| `@rootnative/icons`      | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       |
-| `@rootnative/icons`      | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       |
+| Package                  | Fixture     | range | peers               | no-expo | bundle | bundle:ios | bundle:web |
+| ------------------------ | ----------- | ----- | ------------------- | ------- | ------ | ---------- | ---------- |
+| `@rootnative/inertia`    | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       | pass       |
+| `@rootnative/inertia`    | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       | pass       |
+| `@rootnative/components` | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       | pass       |
+| `@rootnative/components` | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       | pass       |
+| `@rootnative/core`       | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       | pass       |
+| `@rootnative/core`       | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       | pass       |
+| `@rootnative/icons`      | sdk-58      | pass  | pass · 1 suppressed | n/a     | pass   | pass       | pass       |
+| `@rootnative/icons`      | rn-cli-0.88 | pass  | pass                | pass    | pass   | pass       | pass       |
 
 All three claim `sdk-58` (2026-10-23): `inertia` from its `0.0.20` candidate,
 `components` and `core` from their `0.0.0-alpha.29` candidates, built from
@@ -404,10 +412,9 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   Chromium for each of the four, with no console warning or error.
 - **An iOS bundle in each cell since 2026-12-06.** Each fixture has a
   `bundle:ios` script, and each cell record has a `bundle:ios` key. On a
-  laptop, `inertia` `0.0.30` and `components` `0.0.6` passed on `sdk-58` and
-  `rn-cli-0.88`, and `inertia` `0.0.19` passed on `sdk-57`. `support.json`
-  records them. It hasn't run in CI yet. The table above gets the column when
-  `core` and `icons` pass it too.
+  laptop, `inertia` `0.0.30` and `components`, `core` and `icons` `0.0.6`
+  passed on `sdk-58` and `rn-cli-0.88`, and `inertia` `0.0.19` passed on
+  `sdk-57`. `support.json` records them. It hasn't run in CI yet.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
