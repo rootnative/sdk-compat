@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "bundle": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output dist/index.android.bundle --assets-dest dist",
+    "bundle:ios": "react-native bundle --platform ios --dev false --entry-file index.js --bundle-output dist/main.jsbundle --assets-dest dist",
     "bundle:web": "rootnative-web build --output-dir dist-web"
   },
   "dependencies": {

@@ -314,12 +314,27 @@ jobs:
 
       # Assertion 3. Metro follows the `react-native` export condition, which
       # inertia points at src/.
-      - name: Bundle native
+      - name: Bundle Android
         id: bundle
         working-directory: fixtures/${{ matrix.fixture }}
         run: yarn bundle
 
-      # Assertion 4. The web export takes the `import` condition instead and is
+      # Assertion 4. The same Metro bundle for iOS. Metro then takes the
+      # `.ios` files of each package in place of the `.android` files, so the
+      # Android bundle never compiles them. It needs no ios/ folder, so it runs
+      # on this runner. A fixture with no `bundle:ios` script bundles nothing,
+      # and the record says n/a.
+      - name: Bundle iOS
+        id: bundle-ios
+        working-directory: fixtures/${{ matrix.fixture }}
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts?.["bundle:ios"] ? 0 : 1)'; then
+            yarn bundle:ios
+          else
+            echo "bundle iOS: n/a, the fixture has no iOS bundle script"
+          fi
+
+      # Assertion 5. The web export takes the `import` condition instead and is
       # the only one that loads dist/ — where the alpha.10 worklet crash lived.
       # A React Native CLI fixture bundles its web target with
       # @rootnative/web-metro, which loads the browser build too. A fixture
@@ -349,13 +364,14 @@ jobs:
           PEERS: ${{ steps.peers.outcome }}
           NO_EXPO: ${{ steps.no-expo.outcome }}
           BUNDLE: ${{ steps.bundle.outcome }}
+          BUNDLE_IOS: ${{ steps.bundle-ios.outcome }}
           BUNDLE_WEB: ${{ steps.bundle-web.outcome }}
         run: |
           node scripts/record-result.mjs \
             --fixture "$FIXTURE" --spec "$SPEC" --tarball "$TARBALL" \
             --runtime "$RUNTIME" \
             --peers "$PEERS" --no-expo "$NO_EXPO" --bundle "$BUNDLE" \
-            --bundle-web "$BUNDLE_WEB" --out results
+            --bundle-ios "$BUNDLE_IOS" --bundle-web "$BUNDLE_WEB" --out results
 
       # One caller run can call this workflow once for each package, and each
       # call has job index 0. An artifact name must be unique in the run, so

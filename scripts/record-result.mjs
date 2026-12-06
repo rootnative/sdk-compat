@@ -11,13 +11,13 @@
  *
  * Usage:
  *   node scripts/record-result.mjs --fixture sdk-57 --spec @rootnative/inertia@0.0.12 \
- *     --peers success --no-expo success --bundle success --bundle-web failure \
- *     [--tarball <artifact>] [--runtime <artifact>] [--out results]
+ *     --peers success --no-expo success --bundle success --bundle-ios success \
+ *     --bundle-web failure [--tarball <artifact>] [--runtime <artifact>] [--out results]
  *
- * The four outcome flags take a GitHub `steps.<id>.outcome` value: success,
+ * The five outcome flags take a GitHub `steps.<id>.outcome` value: success,
  * failure, cancelled or skipped. A check that can't apply to the fixture gets
- * n/a, whatever its flag says: `no-expo` on an Expo app, and `bundle:web` on a
- * fixture with no `bundle:web` script.
+ * n/a, whatever its flag says: `no-expo` on an Expo app, and `bundle:ios` or
+ * `bundle:web` on a fixture with no script of that name.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -59,9 +59,9 @@ const readJson = (file) =>
   existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 // The same rules as check-no-expo.mjs and run-cell.sh.
 const isExpoApp = Boolean(readJson(join(dir, 'app.json')).expo)
-const hasWebTarget = Boolean(
-  readJson(join(dir, 'package.json')).scripts?.['bundle:web'],
-)
+const scripts = readJson(join(dir, 'package.json')).scripts ?? {}
+const hasIosTarget = Boolean(scripts['bundle:ios'])
+const hasWebTarget = Boolean(scripts['bundle:web'])
 
 const result = {
   recordedOn: new Date().toISOString().slice(0, 10),
@@ -90,6 +90,7 @@ const result = {
     peers: outcome(arg('--peers')),
     'no-expo': isExpoApp ? 'n/a' : outcome(arg('--no-expo')),
     bundle: outcome(arg('--bundle')),
+    'bundle:ios': hasIosTarget ? outcome(arg('--bundle-ios')) : 'n/a',
     'bundle:web': hasWebTarget ? outcome(arg('--bundle-web')) : 'n/a',
   },
   // In a reusable workflow GITHUB_REPOSITORY is the caller, which is where the

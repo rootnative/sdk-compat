@@ -5,6 +5,7 @@
     "peers": "check-peers.mjs — every peer in the installed tree is satisfied",
     "no-expo": "check-no-expo.mjs — a fixture that isn't an Expo app has no expo and no expo-modules-core in its tree; n/a on an Expo app",
     "bundle": "expo export --platform android (Expo fixtures) or react-native bundle --platform android (rn-cli fixtures) — the react-native export condition (src, for inertia)",
+    "bundle:ios": "react-native bundle --platform ios (rn-cli fixtures) — the same condition, with the .ios files of each package in place of the .android files; n/a on a fixture with no bundle:ios script",
     "bundle:web": "expo export --platform web (Expo fixtures) or rootnative-web build of @rootnative/web-metro (rn-cli fixtures) — the import condition (dist), the build a browser loads",
     "range": "check-range.mjs — the declared range admits only combinations that exist"
   },

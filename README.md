@@ -211,6 +211,15 @@ fixture has no `android/` and no `ios/` folder: `react-native bundle` needs
 neither, and it doesn't run Hermes. Its Babel config adds
 `react-native-worklets/plugin` by hand, as the docs tell a CLI app to do.
 
+**A CLI fixture bundles iOS too.** The `bundle` cell is an Android bundle, so
+Metro takes the `.android` files of each package and never compiles the `.ios`
+files. React Native and Reanimated ship `.ios` files, and a library can add
+one. The device workflows build an iOS app, but only when a person runs them.
+Since 2026-12-06 the fixture also runs `react-native bundle --platform ios` as
+`bundle:ios`, in each release gate and in the Monday drift run. It needs no
+`ios/` folder, so it runs on the Ubuntu runner. A fixture with no `bundle:ios`
+script gets `n/a`. The Expo fixtures have none.
+
 **A CLI fixture bundles the web with `@rootnative/web-metro`.** Until
 2026-11-28 a CLI app had no web target on Metro, and the cell skipped
 `bundle:web`. `@rootnative/web-metro` `0.0.10` gives a CLI app a web platform
@@ -392,6 +401,10 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   laptop, then in the first CI run, the `compat.yml` of `web` (46162586572).
   `support.json` records them. On a laptop, the built app also renders in
   Chromium for each of the four, with no console warning or error.
+- **An iOS bundle in the CLI cell since 2026-12-06.** `rn-cli-0.88` adds
+  `bundle:ios`, and each cell record has a `bundle:ios` key. It hasn't run in
+  CI yet. `support.json` and the table above get the column after the first
+  green run.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`

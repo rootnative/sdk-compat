@@ -123,9 +123,18 @@ bundle() {
   rm -f "$log"
 }
 
-bundle bundle "bundle native (src path)"
-if node -e 'process.exit(require(process.argv[1]).scripts?.["bundle:web"] ? 0 : 1)' \
-  "$DIR/package.json"; then
+has_script() {
+  node -e 'process.exit(require(process.argv[1]).scripts?.[process.argv[2]] ? 0 : 1)' \
+    "$DIR/package.json" "$1"
+}
+
+bundle bundle "bundle Android (src path)"
+if has_script bundle:ios; then
+  bundle bundle:ios "bundle iOS (src path)"
+else
+  echo "==> bundle iOS: n/a, the fixture has no iOS bundle script"
+fi
+if has_script bundle:web; then
   bundle bundle:web "bundle web (dist path)"
 else
   echo "==> bundle web: n/a, the fixture has no web target"
