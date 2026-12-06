@@ -50,7 +50,8 @@
           "dispatchRun": "https://github.com/rootnative/sdk-compat/actions/runs/45838774343",
           "webCell": "rn-cli-0.88 bundle:web, 2026-11-28: the compat.yml run of web below, with @rootnative/web and @rootnative/web-metro 0.0.10 packed from web 310a17d (runtimeFrom: artifact candidate-web). Peers, no-expo and bundle passed again in that run. A local run on the npm 0.0.10 runtime of the fixture also loaded the build in headless Chromium: the app shows the fixture name, the candidate name and 45 exports, with no console warning or error.",
           "webRun": "https://github.com/rootnative/web/actions/runs/46162586572",
-          "iosCell": "bundle:ios, 2026-12-06: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/inertia@0.0.30, run locally (macOS, node 24.14.1, yarn 1.22.22) on sdk-compat a463e73, with the published tarball from the registry. Range, peers, no-expo, bundle and bundle:web passed again in the same runs. The iOS counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. That export also gave the Android and web counts of the sdk-58 dispatch run, and the rn-cli-0.88 Android count.",
+          "iosCell": "bundle:ios, 2026-12-06: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/inertia@0.0.30, run locally (macOS, node 24.14.1, yarn 1.22.22) on sdk-compat a463e73, with the published tarball from the registry. Range, peers, no-expo, bundle and bundle:web passed again in the same runs. The iOS counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. That export also gave the Android and web counts of the sdk-58 dispatch run, and the rn-cli-0.88 Android count. Both cells passed again in CI, bundle:ios included, in the compat.yml workflow_dispatch of @rootnative/inertia@latest (0.0.30) on sdk-compat 848a6ff, 2026-12-06 (iosRun).",
+          "iosRun": "https://github.com/rootnative/sdk-compat/actions/runs/47667346090",
           "sdk-58": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "no-expo": "n/a",
@@ -178,7 +179,8 @@
           "rangeVerifiedOn": "2026-12-06",
           "cellsFrom": "published tarball, @rootnative/components@0.0.6 from the registry",
           "cellsRunOn": "2026-12-06",
-          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22); both cells passed again in CI, in the compat.yml workflow_dispatch of @rootnative/components@latest (0.0.6) on sdk-compat 848a6ff, 2026-12-06",
+          "dispatchRun": "https://github.com/rootnative/sdk-compat/actions/runs/47667350810",
           "sdk-58": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "no-expo": "n/a",
@@ -276,7 +278,8 @@
           "rangeVerifiedOn": "2026-12-06",
           "cellsFrom": "published tarball, @rootnative/core@0.0.6 from the registry",
           "cellsRunOn": "2026-12-06",
-          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22); both cells passed again in CI, in the compat.yml workflow_dispatch of @rootnative/core@latest (0.0.6) on sdk-compat 848a6ff, 2026-12-06",
+          "dispatchRun": "https://github.com/rootnative/sdk-compat/actions/runs/47667355011",
           "sdk-58": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "no-expo": "n/a",
@@ -354,7 +357,8 @@
           "rangeVerifiedOn": "2026-12-06",
           "cellsFrom": "published tarball, @rootnative/icons@0.0.6 from the registry",
           "cellsRunOn": "2026-12-06",
-          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22); both cells passed again in CI, in the compat.yml workflow_dispatch of @rootnative/icons@latest (0.0.6) on sdk-compat 848a6ff, 2026-12-06",
+          "dispatchRun": "https://github.com/rootnative/sdk-compat/actions/runs/47667358893",
           "sdk-58": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "no-expo": "n/a",

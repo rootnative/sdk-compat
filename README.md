@@ -413,8 +413,12 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
 - **An iOS bundle in each cell since 2026-12-06.** Each fixture has a
   `bundle:ios` script, and each cell record has a `bundle:ios` key. On a
   laptop, `inertia` `0.0.30` and `components`, `core` and `icons` `0.0.6`
-  passed on `sdk-58` and `rn-cli-0.88`, and `inertia` `0.0.19` passed on
-  `sdk-57`. `support.json` records them. It hasn't run in CI yet.
+  passed on `sdk-58` and `rn-cli-0.88`, and `inertia` `0.0.19` and `0.0.12`
+  passed on `sdk-57`. `support.json` records them. The same day, a
+  `workflow_dispatch` of each of the four packages on `848a6ff` passed every
+  cell in CI, `bundle:ios` included (47667346090, 47667350810, 47667355011,
+  47667358893). CI doesn't run `sdk-57`, because no library claims it, so its
+  two cells are laptop runs only.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
