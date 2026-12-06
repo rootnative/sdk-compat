@@ -1,6 +1,6 @@
 {
   "comment": "What the matrix has actually proven, not what a peer range claims. runtimes are read from each fixture's installed tree. `fixtures` is the set of cells a library claims to support: CI runs exactly those, so an unsupported SDK is a documented boundary rather than a red build. Update only from a green run.",
-  "lastVerified": "2026-11-28",
+  "lastVerified": "2026-12-06",
   "assertions": {
     "peers": "check-peers.mjs — every peer in the installed tree is satisfied",
     "no-expo": "check-no-expo.mjs — a fixture that isn't an Expo app has no expo and no expo-modules-core in its tree; n/a on an Expo app",
@@ -50,16 +50,19 @@
           "dispatchRun": "https://github.com/rootnative/sdk-compat/actions/runs/45838774343",
           "webCell": "rn-cli-0.88 bundle:web, 2026-11-28: the compat.yml run of web below, with @rootnative/web and @rootnative/web-metro 0.0.10 packed from web 310a17d (runtimeFrom: artifact candidate-web). Peers, no-expo and bundle passed again in that run. A local run on the npm 0.0.10 runtime of the fixture also loaded the build in headless Chromium: the app shows the fixture name, the candidate name and 45 exports, with no console warning or error.",
           "webRun": "https://github.com/rootnative/web/actions/runs/46162586572",
+          "iosCell": "bundle:ios, 2026-12-06: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/inertia@0.0.30, run locally (macOS, node 24.14.1, yarn 1.22.22) on sdk-compat a463e73, with the published tarball from the registry. Range, peers, no-expo, bundle and bundle:web passed again in the same runs. The iOS count of sdk-58 was the same in two runs that day; react-native bundle prints no module count.",
           "sdk-58": {
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "no-expo": "n/a",
             "bundle": "pass — Android, 1030 modules",
+            "bundle:ios": "pass — 1032 modules (see iosCell)",
             "bundle:web": "pass — 564 modules"
           },
           "rn-cli-0.88": {
             "peers": "pass",
             "no-expo": "pass",
             "bundle": "pass — Android, 901 modules, 574 __workletHash",
+            "bundle:ios": "pass (see iosCell)",
             "bundle:web": "pass — rootnative-web build, @rootnative/web-metro 0.0.10; the app renders in Chromium (see webCell)"
           }
         },
@@ -79,6 +82,21 @@
             "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
             "bundle": "pass — Android, 1026 modules",
             "bundle:web": "pass — 564 modules"
+          }
+        },
+        "0.0.19": {
+          "comment": "Published on npm, the last release on the SDK 57 band. The cell installed the published tarball from the registry: scripts/run-cell.sh sdk-57 @rootnative/inertia@0.0.19, run locally on 2026-12-06 on sdk-compat a463e73; install-peers had nothing to add. inertia no longer claims sdk-57, so CI doesn't run this cell. The run checks the bundle:ios script of the fixture. It also gives the sdk-57 boundary a row for its last release. The Expo module counts vary between runs: an earlier run that day printed Android 1005 and web 571, with the same iOS count.",
+          "range": "OK — react >=19.2.3 <20.0.0, react-native >=0.83.0 <0.87.0, react-native-reanimated >=4.5.0 <4.6.0, react-native-worklets >=0.10.0 <0.11.0 are internally consistent (check:range, 2026-12-06).",
+          "rangeVerifiedOn": "2026-12-06",
+          "cellsFrom": "published tarball, @rootnative/inertia@0.0.19 from the registry",
+          "cellsRunOn": "2026-12-06",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "sdk-57": {
+            "peers": "pass · 1 suppressed (react-native-worklets@0.10.1 wants @react-native/metro-config, listed in peer-exceptions.json)",
+            "no-expo": "n/a",
+            "bundle": "pass — Android, 1004 modules",
+            "bundle:ios": "pass — 1007 modules",
+            "bundle:web": "pass — 551 modules"
           }
         },
         "0.0.12": {
@@ -152,6 +170,28 @@
       "fixtures": ["sdk-58", "rn-cli-0.88"],
       "newestSupported": "sdk-58",
       "verified": {
+        "0.0.6": {
+          "comment": "Published on npm (dist-tag latest). Both cells installed the published tarball from the registry: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/components@0.0.6, run locally on 2026-12-06 on sdk-compat a463e73. install-peers added @rootnative/core@>=0.0.6 <0.1.0, @rootnative/inertia@>=0.0.26 <0.1.0, react-native-safe-area-context@>=4.0.0 and react-native-svg@>=15.0.0; the optional @react-native-vector-icons/material-design-icons stays out. The Expo module counts vary between runs: an earlier run that day printed Android 1237 and web 784 on sdk-58, with the same iOS count. react-native bundle prints no module count. No browser loaded the rn-cli-0.88 web build.",
+          "range": "OK — react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0, @rootnative/core >=0.0.6 <0.1.0, @rootnative/inertia >=0.0.26 <0.1.0, react-native-reanimated >=4.7.0 <4.8.0, react-native-worklets >=0.13.0 <0.14.0 are internally consistent (check:range, 2026-12-06).",
+          "rangeVerifiedOn": "2026-12-06",
+          "cellsFrom": "published tarball, @rootnative/components@0.0.6 from the registry",
+          "cellsRunOn": "2026-12-06",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn 1.22.22)",
+          "sdk-58": {
+            "peers": "pass · 1 suppressed (react-native-worklets@0.13.0 wants @react-native/metro-config, listed in peer-exceptions.json)",
+            "no-expo": "n/a",
+            "bundle": "pass — Android, 1210 modules",
+            "bundle:ios": "pass — 1238 modules",
+            "bundle:web": "pass — 746 modules"
+          },
+          "rn-cli-0.88": {
+            "peers": "pass",
+            "no-expo": "pass",
+            "bundle": "pass — Android",
+            "bundle:ios": "pass",
+            "bundle:web": "pass — rootnative-web build, @rootnative/web-metro 0.0.10"
+          }
+        },
         "0.0.4": {
           "comment": "Published on npm (dist-tag latest). The cell installed the published tarball from the registry: scripts/run-cell.sh rn-cli-0.88 @rootnative/components@0.0.4, run locally on 2026-11-27. install-peers added @rootnative/core@>=0.0.4 <0.1.0, @rootnative/inertia@>=0.0.26 <0.1.0, react-native-safe-area-context@>=4.0.0 and react-native-svg@>=15.0.0; the optional @react-native-vector-icons/material-design-icons stays out.",
           "range": "OK — react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0, @rootnative/core >=0.0.4 <0.1.0, @rootnative/inertia >=0.0.26 <0.1.0, react-native-reanimated >=4.7.0 <4.8.0, react-native-worklets >=0.13.0 <0.14.0 are internally consistent (check:range, 2026-11-27).",

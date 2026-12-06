@@ -403,9 +403,11 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   `support.json` records them. On a laptop, the built app also renders in
   Chromium for each of the four, with no console warning or error.
 - **An iOS bundle in each cell since 2026-12-06.** Each fixture has a
-  `bundle:ios` script, and each cell record has a `bundle:ios` key. It hasn't
-  run in CI yet. `support.json` and the table above get the column after the first
-  green run.
+  `bundle:ios` script, and each cell record has a `bundle:ios` key. On a
+  laptop, `inertia` `0.0.30` and `components` `0.0.6` passed on `sdk-58` and
+  `rn-cli-0.88`, and `inertia` `0.0.19` passed on `sdk-57`. `support.json`
+  records them. It hasn't run in CI yet. The table above gets the column when
+  `core` and `icons` pass it too.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
