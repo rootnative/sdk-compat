@@ -27,7 +27,13 @@
  * Reanimated `>=4.7.0 <4.9.0` with Worklets `>=0.13.0 <0.15.0` fails: its
  * one floor, 0.13.0, doesn't install with Reanimated 4.8.
  *
- * Usage: node scripts/check-range.mjs <name>@<version> [...]
+ * A candidate can take a package of its own release as a peer: `components`
+ * takes `@rootnative/core`. Before the release, npm has only the old version
+ * of that package, with the old ranges. Give its tarball with `--sibling`:
+ * when the peer range admits the version of the tarball, the check reads the
+ * peers of the tarball in place of the newest version on npm.
+ *
+ * Usage: node scripts/check-range.mjs [--sibling <tarball>]... <name>@<version> [...]
  * Exit 0 when every declared range is internally consistent, 1 otherwise.
  */
 
@@ -37,9 +43,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import semver from 'semver'
 
-const specs = process.argv.slice(2)
-if (specs.length === 0) {
-  console.error('usage: check-range.mjs <name>@<version> [...]')
+const specs = []
+const siblingPaths = []
+for (let i = 2; i < process.argv.length; i += 1) {
+  if (process.argv[i] === '--sibling') siblingPaths.push(process.argv[++i])
+  else specs.push(process.argv[i])
+}
+if (specs.length === 0 || siblingPaths.includes(undefined)) {
+  console.error(
+    'usage: check-range.mjs [--sibling <tarball>]... <name>@<version> [...]',
+  )
   process.exit(1)
 }
 
@@ -112,6 +125,17 @@ const partsOf = (range) =>
 
 const floorOf = (range) => semver.minVersion(range)?.version
 
+// The packages that release with the candidate, by name.
+const siblings = new Map()
+for (const path of siblingPaths) {
+  if (!isLocal(path)) {
+    console.error(`no such sibling tarball or folder: ${path}`)
+    process.exit(1)
+  }
+  const manifest = localManifest(path)
+  siblings.set(manifest.name, manifest)
+}
+
 let failed = false
 
 for (const spec of specs) {
@@ -138,6 +162,15 @@ for (const spec of specs) {
     // that we also declare.
     const choices = []
     for (const part of partsOf(range)) {
+      const sibling = siblings.get(dep)
+      if (sibling && semver.satisfies(sibling.version, part)) {
+        choices.push({
+          part,
+          newest: `${sibling.version} (sibling tarball)`,
+          peers: sibling.peerDependencies ?? {},
+        })
+        continue
+      }
       const newest = newestSatisfying(dep, part)
       if (newest)
         choices.push({ part, newest, peers: peersOf(`${dep}@${newest}`) })

@@ -182,20 +182,28 @@ jobs:
       # every fixture pins one internally consistent SDK. This is the check that
       # catches it, and it needs no install. The artifact can hold the tarballs
       # of sibling packages, so the audit picks the one of `package` by name.
+      # Each other tarball goes in as a sibling: a peer on a package of the
+      # same release is then read from its tarball, not from npm, where the
+      # old version still has the old ranges.
       - name: Audit declared range
         run: |
           if [ -n "${{ inputs.tarball-artifact }}" ]; then
             TGZ=""
+            SIBLINGS=()
             for FILE in "$GITHUB_WORKSPACE"/candidate/*.tgz; do
               NAME="$(tar -xzOf "$FILE" package/package.json | node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).name')"
-              if [ "$NAME" = '${{ inputs.package }}' ]; then TGZ="$FILE"; fi
+              if [ "$NAME" = '${{ inputs.package }}' ]; then
+                TGZ="$FILE"
+              else
+                SIBLINGS+=(--sibling "$FILE")
+              fi
             done
             if [ -z "$TGZ" ]; then
               echo "no tarball of ${{ inputs.package }} in the artifact ${{ inputs.tarball-artifact }}"
               exit 1
             fi
             echo "auditing local candidate: $TGZ"
-            node scripts/check-range.mjs "$TGZ"
+            node scripts/check-range.mjs ${SIBLINGS[@]+"${SIBLINGS[@]}"} "$TGZ"
           else
             node scripts/check-range.mjs '${{ matrix.spec }}'
           fi

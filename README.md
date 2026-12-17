@@ -177,6 +177,18 @@ package that takes one of our own packages as a peer (`components` takes
 `inertia`) passes only after that package is on npm with the new part, so
 release in that order.
 
+**A peer on a package of the same release comes from its tarball.**
+`components` takes `@rootnative/core ~<version>`. Before a release, npm has
+only the old `core`, with the old ranges, so the audit of a `components`
+candidate with a new part failed on `core`, though both ship together.
+`check-range.mjs` takes `--sibling <tarball>`: when the peer range admits the
+version of that tarball, the check reads its peers in place of the newest
+version on npm. The `range` job passes each other tarball of the artifact as
+a sibling. On 2026-12-17, `components` and `icons` with union ranges failed
+with no sibling and passed with the `core` folder as a sibling.
+`run-cell.sh` doesn't pass siblings yet: run `check-range.mjs` by hand for
+that case.
+
 **A library with more than one release line lists `lines` in
 `support.json`.** A release branch supports other runtimes than `main`, so
 one `fixtures` list isn't enough. `lines` is a list, oldest first:
