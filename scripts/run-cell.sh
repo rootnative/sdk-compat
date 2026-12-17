@@ -43,12 +43,16 @@ file_target() {
 }
 
 SIBLINGS=()
+# The same tarballs for the range audit: a peer on a package of the same
+# release is read from its tarball, not from npm.
+RANGE_SIBLINGS=()
 for FILE in "$@"; do
   case "$FILE" in
     *.tgz) [ -f "$FILE" ] || { echo "no such tarball: $FILE"; exit 1; } ;;
     *) echo "not a tarball: $FILE"; exit 1 ;;
   esac
   SIBLINGS+=("$(file_target "$FILE")")
+  RANGE_SIBLINGS+=(--sibling "$(cd "$(dirname "$FILE")" && pwd)/$(basename "$FILE")")
 done
 
 cleanup() {
@@ -77,7 +81,8 @@ esac
 # failure, keep going, and fail at the end.
 STATUS=0
 echo "==> range"
-node "$ROOT/scripts/check-range.mjs" "$SPEC" || STATUS=1
+node "$ROOT/scripts/check-range.mjs" \
+  ${RANGE_SIBLINGS[@]+"${RANGE_SIBLINGS[@]}"} "$SPEC" || STATUS=1
 
 echo "==> install runtime"
 (cd "$DIR" && yarn install --frozen-lockfile >/dev/null)

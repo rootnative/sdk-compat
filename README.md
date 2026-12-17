@@ -186,8 +186,10 @@ version of that tarball, the check reads its peers in place of the newest
 version on npm. The `range` job passes each other tarball of the artifact as
 a sibling. On 2026-12-17, `components` and `icons` with union ranges failed
 with no sibling and passed with the `core` folder as a sibling.
-`run-cell.sh` doesn't pass siblings yet: run `check-range.mjs` by hand for
-that case.
+`run-cell.sh` passes each extra tarball as a sibling too. With it, the
+`components`, `core` and `icons` candidates of `ui` passed each assertion on
+`sdk-58`, `sdk-59` and `rn-cli-0.88` on 2026-12-17, and `support.json`
+claims `sdk-59` for the three.
 
 **A library with more than one release line lists `lines` in
 `support.json`.** A release branch supports other runtimes than `main`, so

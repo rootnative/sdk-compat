@@ -191,9 +191,18 @@
           "status": "FIXED in 0.0.0-alpha.16 (published 2026-09-13): peerDependenciesMeta marks only react-native-reanimated and react-native-worklets optional. Verified by the alpha.16 cell on 2026-09-21, where install-peers added vector-icons, safe-area-context and svg as required peers."
         }
       ],
-      "fixtures": ["sdk-58", "rn-cli-0.88"],
-      "newestSupported": "sdk-58",
+      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88"],
+      "newestSupported": "sdk-59",
       "verified": {
+        "0.1.1+unreleased": {
+          "comment": "The candidate after 0.1.1: ui main at 297c229 (union peer ranges, 1e6dfcd), built and packed on 2026-12-17. scripts/run-cell.sh ran the tarball on each cell, locally. The core tarball of the same build went in as a sibling: the cell installed it beside the candidate, and the range audit read its peers (check-range --sibling). Each cell passed every assertion. rn-cli-0.89 has no claim: the fixture's own @rootnative/web-metro 0.2.2 declares react-native >=0.88.0 <0.89.0. sdk-59 is on Expo 59.0.3 from the npm tag next (SDK 59 beta): run it again when SDK 59 is latest.",
+          "range": "OK — react-native ~0.88.0 || ~0.89.0, react-native-reanimated ~4.7.0 || ~4.8.0, react-native-worklets ~0.13.0 || ~0.14.0 are internally consistent, each part checked on its own (check:range, 2026-12-17).",
+          "rangeVerifiedOn": "2026-12-17",
+          "cellsFrom": "local tarball, packed from ui 297c229",
+          "cellsRunOn": "2026-12-17",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": "sdk-58 OK (Android 1237 modules, iOS 1238, web 784); sdk-59 OK (1224, 1225, 705); rn-cli-0.88 OK (1108, 1110, 639)"
+        },
         "0.0.6": {
           "comment": "Published on npm (dist-tag latest). Both cells installed the published tarball from the registry: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/components@0.0.6, run locally on 2026-12-06 on sdk-compat a463e73. install-peers added @rootnative/core@>=0.0.6 <0.1.0, @rootnative/inertia@>=0.0.26 <0.1.0, react-native-safe-area-context@>=4.0.0 and react-native-svg@>=15.0.0; the optional @react-native-vector-icons/material-design-icons stays out. Module counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. No browser loaded the rn-cli-0.88 web build.",
           "range": "OK — react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0, @rootnative/core >=0.0.6 <0.1.0, @rootnative/inertia >=0.0.26 <0.1.0, react-native-reanimated >=4.7.0 <4.8.0, react-native-worklets >=0.13.0 <0.14.0 are internally consistent (check:range, 2026-12-06).",
@@ -290,9 +299,18 @@
     "@rootnative/core": {
       "oldestSupported": "sdk-57",
       "range": "OK for 0.0.4 as published (verified 2026-11-27); OK for 0.0.3 as published (verified 2026-11-26); OK for the alpha.29 candidate on the SDK 58 band (2026-10-23); OK on the SDK 57 band before it.",
-      "fixtures": ["sdk-58", "rn-cli-0.88"],
-      "newestSupported": "sdk-58",
+      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88"],
+      "newestSupported": "sdk-59",
       "verified": {
+        "0.1.1+unreleased": {
+          "comment": "The candidate after 0.1.1: ui main at 297c229 (union peer ranges, 1e6dfcd), built and packed on 2026-12-17. scripts/run-cell.sh ran the tarball on each cell, locally. Each cell passed every assertion. rn-cli-0.89 has no claim: the fixture's own @rootnative/web-metro 0.2.2 declares react-native >=0.88.0 <0.89.0. sdk-59 is on Expo 59.0.3 from the npm tag next (SDK 59 beta): run it again when SDK 59 is latest.",
+          "range": "OK — react-native ~0.88.0 || ~0.89.0 are internally consistent, each part checked on its own (check:range, 2026-12-17).",
+          "rangeVerifiedOn": "2026-12-17",
+          "cellsFrom": "local tarball, packed from ui 297c229",
+          "cellsRunOn": "2026-12-17",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": "sdk-58 OK (Android 1034 modules, iOS 1036, web 571); sdk-59 OK (1021, 1023, 498); rn-cli-0.88 OK (905, 909, 434)"
+        },
         "0.0.6": {
           "comment": "Published on npm (dist-tag latest). Both cells installed the published tarball from the registry: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/core@0.0.6, run locally on 2026-12-06 on sdk-compat 3aac8cc. install-peers added @rootnative/inertia@>=0.0.26 <0.1.0. Module counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. No browser loaded the rn-cli-0.88 web build.",
           "range": "OK — react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0, @rootnative/inertia >=0.0.26 <0.1.0 are internally consistent (check:range, 2026-12-06).",
@@ -368,10 +386,19 @@
     },
     "@rootnative/icons": {
       "oldestSupported": "sdk-58",
-      "newestSupported": "sdk-58",
+      "newestSupported": "sdk-59",
       "range": "OK for 0.0.4 as published (verified 2026-11-27).",
-      "fixtures": ["sdk-58", "rn-cli-0.88"],
+      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88"],
       "verified": {
+        "0.1.1+unreleased": {
+          "comment": "The candidate after 0.1.1: ui main at 297c229 (union peer ranges, 1e6dfcd), built and packed on 2026-12-17. scripts/run-cell.sh ran the tarball on each cell, locally. The core tarball of the same build went in as a sibling: the cell installed it beside the candidate, and the range audit read its peers (check-range --sibling). Each cell passed every assertion. rn-cli-0.89 has no claim: the fixture's own @rootnative/web-metro 0.2.2 declares react-native >=0.88.0 <0.89.0. sdk-59 is on Expo 59.0.3 from the npm tag next (SDK 59 beta): run it again when SDK 59 is latest.",
+          "range": "OK — react-native ~0.88.0 || ~0.89.0 are internally consistent, each part checked on its own (check:range, 2026-12-17).",
+          "rangeVerifiedOn": "2026-12-17",
+          "cellsFrom": "local tarball, packed from ui 297c229",
+          "cellsRunOn": "2026-12-17",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": "sdk-58 OK (Android 615 modules, iOS 617, web 173); sdk-59 OK (592, 652, 138); rn-cli-0.88 OK (514, 518, 62)"
+        },
         "0.0.6": {
           "comment": "Published on npm (dist-tag latest). Both cells installed the published tarball from the registry: scripts/run-cell.sh sdk-58 and rn-cli-0.88 @rootnative/icons@0.0.6, run locally on 2026-12-06 on sdk-compat 3aac8cc. install-peers added @rootnative/core@>=0.0.6 <0.1.0 and then @rootnative/inertia@>=0.0.26 <0.1.0. The optional peers lucide-react-native and phosphor-react-native stay out, and every bundle passes without them. Module counts are the __d( calls in a separate export of each bundle, because the count that expo export prints depends on the Metro cache. No browser loaded the rn-cli-0.88 web build.",
           "range": "OK — react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0, @rootnative/core >=0.0.6 <0.1.0 are internally consistent (check:range, 2026-12-06).",
