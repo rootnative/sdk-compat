@@ -1344,18 +1344,18 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-"@rootnative/web-metro@~0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web-metro/-/web-metro-0.2.2.tgz#edae6f2ca4d64dfd84c6e7f3659d73513bbcd6c5"
-  integrity sha512-mz6LDtF1MDWtMOhjOyHXDWUsbFmtAEHTDQp4zr5ZPZvY8LZxaPOx4bIILqAYUsmq/1SiuVUH4cJViGDZr9PNGg==
+"@rootnative/web-metro@~0.2.3":
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/@rootnative/web-metro/-/web-metro-0.2.3.tgz#0d6163b9c0da1c43eac909792023af5537c04cd8"
+  integrity sha512-PfS9ZtdfKx3prqkPzFqCt/olUDUGl7u76GCMt1EXwr+ngHUjbJRDBie0rwxWMv91CKZEvxUFOhQqhht7wZI8rg==
   dependencies:
-    "@rootnative/web" "0.2.2"
+    "@rootnative/web" "0.2.3"
     babel-plugin-react-native-web "0.21.4"
 
-"@rootnative/web@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.2.2.tgz#3fc1d9d9cb68837cc7a9f18151b276e6f4a08294"
-  integrity sha512-rLycxMYRIHVJPup5PAWeiyGwiAbF+3ZIK5gQkuSXlOukGHqoEWNmlHfwaIzF6/07Q4yL2mBsx7WbKRMJF76WmQ==
+"@rootnative/web@0.2.3":
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/@rootnative/web/-/web-0.2.3.tgz#a9f5de3403a3fd57aa01dc5f38172cc7b00994e0"
+  integrity sha512-ce2RFQUAB+d2D3cC+yxG5xAROw5MJWMnrTzlugG8SjK9f4pshgEQv05NUyTDT1YI1MCY1XehlY+NC6aithNTpg==
   dependencies:
     "@react-native/normalize-colors" "0.88.1"
 

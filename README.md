@@ -22,7 +22,7 @@ other — every fixture owns its lockfile and resolves its own runtime.
     fixtures/sdk-58/         Expo 58 · RN 0.88 · Reanimated 4.7 · worklets 0.13
     fixtures/sdk-59/         Expo 59 · RN 0.89 · Reanimated 4.8 · worklets 0.14
     fixtures/rn-cli-0.88/    RN CLI 20.2 · RN 0.88 · Reanimated 4.7 · worklets 0.13 · web-metro 0.0.10, no Expo
-    fixtures/rn-cli-0.89/    RN CLI 21.1 · RN 0.89 · Reanimated 4.8 · worklets 0.14 · web-metro 0.2.2, no Expo
+    fixtures/rn-cli-0.89/    RN CLI 21.1 · RN 0.89 · Reanimated 4.8 · worklets 0.14 · web-metro 0.2.3, no Expo
     scripts/check-peers.mjs  is the installed tree valid?
     scripts/check-no-expo.mjs  does a fixture with no Expo stay without it?
     scripts/check-range.mjs  does the declared range promise the impossible?
@@ -205,8 +205,10 @@ The workflow of a release branch names its cells in the `fixtures` input.
 the `cell` job runs those pairs. Two libraries can claim different cells, and
 the two axes alone would run a spec on a cell that its library doesn't claim.
 No library lists `lines` yet (2026-12-17): the output of today's
-`support.json` is the same 8 pairs as before. No library claims `sdk-59` or
-`rn-cli-0.89` yet.
+`support.json` is the same 8 pairs as before. Since 2026-12-17, `inertia`, `components`, `core` and `icons` claim `sdk-59`
+and `rn-cli-0.89`. The `rn-cli-0.89` claims waited for `@rootnative/web-metro`
+0.2.3: version 0.2.2 declared `react-native >=0.88.0 <0.89.0`, so the peers
+check of that fixture failed on its own runtime.
 
 **Two bundle assertions, because one export never touches `dist`.** Metro
 follows the `react-native` export condition, and `inertia` points that at
