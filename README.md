@@ -20,7 +20,9 @@ other — every fixture owns its lockfile and resolves its own runtime.
     .github/workflows/compat.yml
     fixtures/sdk-57/         Expo 57 · RN 0.86 · Reanimated 4.5 · worklets 0.10
     fixtures/sdk-58/         Expo 58 · RN 0.88 · Reanimated 4.7 · worklets 0.13
+    fixtures/sdk-59/         Expo 59 · RN 0.89 · Reanimated 4.8 · worklets 0.14
     fixtures/rn-cli-0.88/    RN CLI 20.2 · RN 0.88 · Reanimated 4.7 · worklets 0.13 · web-metro 0.0.10, no Expo
+    fixtures/rn-cli-0.89/    RN CLI 21.1 · RN 0.89 · Reanimated 4.8 · worklets 0.14 · web-metro 0.2.2, no Expo
     scripts/check-peers.mjs  is the installed tree valid?
     scripts/check-no-expo.mjs  does a fixture with no Expo stay without it?
     scripts/check-range.mjs  does the declared range promise the impossible?
@@ -174,6 +176,21 @@ folder, the wide range failed, and `inertia` `0.0.10` failed as before. A
 package that takes one of our own packages as a peer (`components` takes
 `inertia`) passes only after that package is on npm with the new part, so
 release in that order.
+
+**A library with more than one release line lists `lines` in
+`support.json`.** A release branch supports other runtimes than `main`, so
+one `fixtures` list isn't enough. `lines` is a list, oldest first:
+`[{ "range": "<0.2.0", "fixtures": [...] }, { "range": ">=0.2.0", "fixtures":
+[...] }]`. `fixtures` then holds each cell that one of the lines claims. A
+spec with a plain version runs the cells of its line. A dist-tag or a tarball
+is the newest code, so it runs the cells of the last line, the line of `main`.
+The workflow of a release branch names its cells in the `fixtures` input.
+`matrix.mjs` now gives the `cells` output, each `{ fixture, spec }` pair, and
+the `cell` job runs those pairs. Two libraries can claim different cells, and
+the two axes alone would run a spec on a cell that its library doesn't claim.
+No library lists `lines` yet (2026-12-17): the output of today's
+`support.json` is the same 8 pairs as before. No library claims `sdk-59` or
+`rn-cli-0.89` yet.
 
 **Two bundle assertions, because one export never touches `dist`.** Metro
 follows the `react-native` export condition, and `inertia` points that at

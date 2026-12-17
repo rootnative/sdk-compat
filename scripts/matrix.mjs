@@ -5,6 +5,13 @@
  * Two axes:
  *   fixtures — the cells each library claims in support.json. Adding an SDK
  *              means adding a directory and claiming it, with no workflow edit.
+ *              A library with more than one release line also lists `lines`:
+ *              `[{ "range": "<0.2.0", "fixtures": [...] }, ...]`, oldest
+ *              first. `fixtures` then holds each cell that one of its lines
+ *              claims. A spec with a version takes the cells of its line. A
+ *              dist-tag or a tarball takes the cells of the last line, which
+ *              is the line of `main`. A release branch names its cells with
+ *              --fixtures.
  *   specs    — what to test. A caller naming a package tests exactly that one.
  *              The scheduled drift run has no caller, so it falls back to every
  *              library in support.json at its published `latest`, which is the
@@ -12,9 +19,14 @@
  *
  * Usage: node scripts/matrix.mjs [--package <name>] [--version <spec>]
  *                                [--fixtures <name,name>]
+ *
+ * The `cells` output lists each { fixture, spec } pair to run. Two libraries
+ * can claim different cells, so the two axes alone would run a spec on a cell
+ * that its library doesn't claim.
  */
 
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
+import semver from 'semver'
 
 const arg = (flag) => {
   const i = process.argv.indexOf(flag)
@@ -59,9 +71,38 @@ if (unclaimed.length) {
 
 const claimedFixtures = [...new Set(names.flatMap((n) => claimed(n)))].sort()
 
+// The cells of one spec. A library with `lines` runs the cells of the line
+// that holds the version. Only a plain version names a line: a dist-tag or a
+// tarball is the newest code, so it takes the last line.
+const versionOf = (spec) => spec.slice(spec.lastIndexOf('@') + 1)
+const cellsOfSpec = (name, spec) => {
+  const { lines } = support.libraries[name]
+  if (!lines?.length) return claimed(name)
+  const outside = lines
+    .flatMap((line) => line.fixtures)
+    .filter((f) => !claimed(name).includes(f))
+  if (outside.length) {
+    throw new Error(
+      `support.json: a line of ${name} claims ${[...new Set(outside)].join(', ')}, ` +
+        'but its "fixtures" list doesn\'t. List each cell of each line there.',
+    )
+  }
+  const version = semver.valid(versionOf(spec))
+  if (!version) return lines.at(-1).fixtures
+  const line = lines.find((l) => semver.satisfies(version, l.range))
+  if (!line) {
+    throw new Error(
+      `support.json: no line of ${name} holds ${version}. ` +
+        `Its lines are: ${lines.map((l) => l.range).join(', ')}.`,
+    )
+  }
+  return line.fixtures
+}
+
 // A caller can narrow the cells, but not add one. `web` gates a runtime that
-// only the CLI fixture has, so it names that fixture. A named fixture that the
-// library doesn't claim would run a documented boundary.
+// only the CLI fixture has, so it names that fixture. A release branch names
+// the cells of its line. A named fixture that the library doesn't claim would
+// run a documented boundary.
 const only = (arg('--fixtures') ?? '')
   .split(',')
   .map((name) => name.trim())
@@ -73,7 +114,12 @@ if (notClaimed.length) {
       `support.json claims: ${claimedFixtures.join(', ')}.`,
   )
 }
-const fixtures = only.length ? [...new Set(only)].sort() : claimedFixtures
+const cells = specs.flatMap((spec, i) =>
+  (only.length ? [...new Set(only)] : cellsOfSpec(names[i], spec))
+    .toSorted()
+    .map((fixture) => ({ fixture, spec })),
+)
+const fixtures = [...new Set(cells.map((c) => c.fixture))].sort()
 
 // A claimed fixture with no directory would silently shrink the matrix, so a
 // typo would read as a pass.
@@ -85,7 +131,11 @@ if (missing.length) {
   )
 }
 
-const out = { fixtures: JSON.stringify(fixtures), specs: JSON.stringify(specs) }
+const out = {
+  fixtures: JSON.stringify(fixtures),
+  specs: JSON.stringify(specs),
+  cells: JSON.stringify(cells),
+}
 console.log(JSON.stringify(out, null, 2))
 
 if (process.env.GITHUB_OUTPUT) {

@@ -102,6 +102,7 @@ jobs:
     outputs:
       fixtures: ${{ steps.matrix.outputs.fixtures }}
       specs: ${{ steps.matrix.outputs.specs }}
+      cells: ${{ steps.matrix.outputs.cells }}
     steps:
       # `workflow_call` makes `actions/checkout` default to the CALLER's
       # repository, not this one. A caller (inertia, ui) therefore got its own
@@ -207,9 +208,10 @@ jobs:
       # One red cell must not hide the others — the shape of the failure across
       # SDKs is the actual result.
       fail-fast: false
+      # Each { fixture, spec } pair that a library claims. Two libraries can
+      # claim different cells, so the two axes alone aren't enough.
       matrix:
-        fixture: ${{ fromJSON(needs.prepare.outputs.fixtures) }}
-        spec: ${{ fromJSON(needs.prepare.outputs.specs) }}
+        include: ${{ fromJSON(needs.prepare.outputs.cells) }}
     steps:
       - name: Checkout sdk-compat
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
