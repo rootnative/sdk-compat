@@ -161,6 +161,20 @@ declare for the same package. Where it is stricter than we are, we over-promise.
 untagged placeholders — `react-native@1000.0.0` is real and satisfies
 `>=0.81.0` — which would otherwise dominate every comparison.
 
+**A range for more than one SDK is a union, and `check:range` reads each
+part.** Each Reanimated minor takes one Worklets minor, so no single range
+covers two SDKs: Reanimated `>=4.7.0 <4.9.0` with Worklets `>=0.13.0 <0.15.0`
+fails, because Reanimated 4.8 rejects the floor 0.13.0. Write one `~` part for
+each SDK: Reanimated `~4.7.0 || ~4.8.0`, Worklets `~0.13.0 || ~0.14.0`, React
+Native `~0.88.0 || ~0.89.0`. The check takes the newest version of each part.
+That version must accept the floor of one part of the other range, and the
+floor of each part needs one version that accepts it. On 2026-12-17 the union
+ranges of `inertia` core, `impulse` and `game-engine` passed from a local
+folder, the wide range failed, and `inertia` `0.0.10` failed as before. A
+package that takes one of our own packages as a peer (`components` takes
+`inertia`) passes only after that package is on npm with the new part, so
+release in that order.
+
 **Two bundle assertions, because one export never touches `dist`.** Metro
 follows the `react-native` export condition, and `inertia` points that at
 `src`. A native bundle therefore compiles 58 files from `src/` and zero from

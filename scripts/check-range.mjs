@@ -19,6 +19,14 @@
  * against what the library declares for the same package. Where P is stricter
  * than we are, our range over-promises.
  *
+ * A range can be a union, with one part for each supported runtime:
+ * `~4.7.0 || ~4.8.0`. The check then reads each part on its own. The newest
+ * P of each part must accept the floor of one part of the other range, and
+ * the floor of each part must have a P that accepts it. So Reanimated
+ * `~4.7.0 || ~4.8.0` with Worklets `~0.13.0 || ~0.14.0` passes, and
+ * Reanimated `>=4.7.0 <4.9.0` with Worklets `>=0.13.0 <0.15.0` fails: its
+ * one floor, 0.13.0, doesn't install with Reanimated 4.8.
+ *
  * Usage: node scripts/check-range.mjs <name>@<version> [...]
  * Exit 0 when every declared range is internally consistent, 1 otherwise.
  */
@@ -81,13 +89,28 @@ const peersOf = (spec) =>
  * which would otherwise dominate every comparison and report noise. `latest`
  * is what a consumer resolving fresh actually receives.
  */
+const stableVersions = new Map()
 const newestSatisfying = (name, range) => {
-  const latest = npm(['view', name, 'dist-tags'])?.latest
-  const versions = (npm(['view', name, 'versions']) ?? []).filter(
-    (v) => !semver.prerelease(v) && (!latest || semver.lte(v, latest)),
-  )
-  return semver.maxSatisfying(versions, range)
+  if (!stableVersions.has(name)) {
+    const latest = npm(['view', name, 'dist-tags'])?.latest
+    stableVersions.set(
+      name,
+      (npm(['view', name, 'versions']) ?? []).filter(
+        (v) => !semver.prerelease(v) && (!latest || semver.lte(v, latest)),
+      ),
+    )
+  }
+  return semver.maxSatisfying(stableVersions.get(name), range)
 }
+
+/** The parts of a union range: `~4.7.0 || ~4.8.0` gives two. */
+const partsOf = (range) =>
+  range
+    .split('||')
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+const floorOf = (range) => semver.minVersion(range)?.version
 
 let failed = false
 
@@ -110,20 +133,70 @@ for (const spec of specs) {
 
   for (const [dep, range] of Object.entries(declared)) {
     if (range === '*') continue
-    const newest = newestSatisfying(dep, range)
-    if (!newest) continue
 
-    // What that newest choice demands of the other peers we also declare.
-    for (const [sub, subRange] of Object.entries(peersOf(`${dep}@${newest}`))) {
-      if (subRange === '*') continue
+    // The newest choice of each part, and what it demands of the other peers
+    // that we also declare.
+    const choices = []
+    for (const part of partsOf(range)) {
+      const newest = newestSatisfying(dep, part)
+      if (newest)
+        choices.push({ part, newest, peers: peersOf(`${dep}@${newest}`) })
+    }
+
+    const subs = new Set(choices.flatMap((c) => Object.keys(c.peers)))
+    for (const sub of subs) {
       const ours = declared[sub]
-      if (!ours) continue
+      if (!ours || ours === '*') continue
+      const floors = partsOf(ours)
+        .map((part) => ({ part, floor: floorOf(part) }))
+        .filter((f) => f.floor)
+      const demands = (choice) => {
+        const subRange = choice.peers[sub]
+        return subRange && subRange !== '*' ? subRange : null
+      }
 
-      // Our floor is the version we advertise as supported. If the newest
-      // choice our own range admits rejects our own floor, we over-promise.
-      const floor = semver.minVersion(ours)?.version
-      if (floor && !semver.satisfies(floor, subRange)) {
-        problems.push({ dep, depRange: range, newest, sub, subRange, ours, floor })
+      // A floor is a version that we advertise as supported. If the newest
+      // choice of a part rejects each floor, that part installs with none of
+      // the versions that we advertise.
+      for (const choice of choices) {
+        const subRange = demands(choice)
+        if (!subRange) continue
+        if (!floors.some((f) => semver.satisfies(f.floor, subRange))) {
+          const { floor } = floors[0]
+          problems.push({
+            dep,
+            depRange: choice.part,
+            newest: choice.newest,
+            sub,
+            subRange,
+            ours,
+            floor,
+          })
+        }
+      }
+
+      // And each floor needs one choice that accepts it. A floor that each
+      // choice rejects is a version that no consumer can install with.
+      for (const { part, floor } of floors) {
+        const rejects = choices.filter(
+          (c) => demands(c) && !semver.satisfies(floor, demands(c)),
+        )
+        if (rejects.length < choices.length) continue
+        const first = rejects[0]
+        const known = problems.some(
+          (p) => p.dep === dep && p.sub === sub && p.floor === floor,
+        )
+        if (!known) {
+          problems.push({
+            dep,
+            depRange: first.part,
+            newest: first.newest,
+            sub,
+            subRange: demands(first),
+            ours: part,
+            floor,
+          })
+        }
       }
     }
   }
