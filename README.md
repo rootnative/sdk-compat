@@ -180,8 +180,10 @@ release in that order.
 **A library with more than one release line lists `lines` in
 `support.json`.** A release branch supports other runtimes than `main`, so
 one `fixtures` list isn't enough. `lines` is a list, oldest first:
-`[{ "range": "<0.2.0", "fixtures": [...] }, { "range": ">=0.2.0", "fixtures":
-[...] }]`. `fixtures` then holds each cell that one of the lines claims. A
+`[{ "versions": "0.1.", "fixtures": [...] }, { "versions": "0.2.",
+"fixtures": [...] }]`. `versions` is the start of each version of the line:
+the job that builds the matrix installs nothing, so `matrix.mjs` can't import
+`semver` (the first run with that import failed, `inertia` run 50042472566). `fixtures` then holds each cell that one of the lines claims. A
 spec with a plain version runs the cells of its line. A dist-tag or a tarball
 is the newest code, so it runs the cells of the last line, the line of `main`.
 The workflow of a release branch names its cells in the `fixtures` input.

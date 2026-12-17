@@ -6,9 +6,10 @@
  *   fixtures — the cells each library claims in support.json. Adding an SDK
  *              means adding a directory and claiming it, with no workflow edit.
  *              A library with more than one release line also lists `lines`:
- *              `[{ "range": "<0.2.0", "fixtures": [...] }, ...]`, oldest
+ *              `[{ "versions": "0.1.", "fixtures": [...] }, ...]`, oldest
  *              first. `fixtures` then holds each cell that one of its lines
- *              claims. A spec with a version takes the cells of its line. A
+ *              claims. `versions` is the start of each version of the line.
+ *              A spec with a version takes the cells of its line. A
  *              dist-tag or a tarball takes the cells of the last line, which
  *              is the line of `main`. A release branch names its cells with
  *              --fixtures.
@@ -26,7 +27,6 @@
  */
 
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
-import semver from 'semver'
 
 const arg = (flag) => {
   const i = process.argv.indexOf(flag)
@@ -87,13 +87,14 @@ const cellsOfSpec = (name, spec) => {
         'but its "fixtures" list doesn\'t. List each cell of each line there.',
     )
   }
-  const version = semver.valid(versionOf(spec))
-  if (!version) return lines.at(-1).fixtures
-  const line = lines.find((l) => semver.satisfies(version, l.range))
+  // No semver here: the job that runs this script installs nothing.
+  const version = versionOf(spec)
+  if (!/^\d+\.\d+\.\d+/.test(version)) return lines.at(-1).fixtures
+  const line = lines.find((l) => version.startsWith(l.versions))
   if (!line) {
     throw new Error(
       `support.json: no line of ${name} holds ${version}. ` +
-        `Its lines are: ${lines.map((l) => l.range).join(', ')}.`,
+        `Its lines are: ${lines.map((l) => l.versions).join(', ')}.`,
     )
   }
   return line.fixtures
