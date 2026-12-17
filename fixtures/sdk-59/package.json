@@ -1,0 +1,26 @@
+{
+  "name": "fixture-sdk-59",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "bundle": "expo export --platform android --no-bytecode --output-dir dist",
+    "bundle:ios": "expo export --platform ios --no-bytecode --output-dir dist",
+    "bundle:web": "expo export --platform web --output-dir dist-web"
+  },
+  "dependencies": {
+    "expo": "~59.0.3",
+    "expo-status-bar": "~59.0.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.89.1",
+    "react-native-reanimated": "~4.8.1",
+    "react-native-web": "~0.22.0",
+    "react-native-worklets": "0.14.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~59.0.3",
+    "typescript": "~6.0.3"
+  }
+}
