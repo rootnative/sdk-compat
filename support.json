@@ -219,9 +219,20 @@
           "status": "FIXED in 0.0.0-alpha.16 (published 2026-09-13): peerDependenciesMeta marks only react-native-reanimated and react-native-worklets optional. Verified by the alpha.16 cell on 2026-09-21, where install-peers added vector-icons, safe-area-context and svg as required peers."
         }
       ],
-      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
+      "fixtures": ["sdk-57", "sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
       "newestSupported": "sdk-59",
       "verified": {
+        "0.1.2+unreleased": {
+          "comment": "The candidate after 0.1.2: ui main at 99826f7 (a part for SDK 57 in each peer range), built and packed on 2026-12-18. scripts/run-cell.sh ran the tarball on sdk-57, locally, with the core tarball of the same build as a sibling. install-peers added @rootnative/inertia 0.1.3, the first version that accepts SDK 57. The cell passed every assertion. The other cells didn't change: CI runs them on the push of 99826f7.",
+          "range": "OK — react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0, react-native-reanimated ~4.5.0 || ~4.7.0 || ~4.8.0, react-native-worklets ~0.10.0 || ~0.13.0 || ~0.14.0 are internally consistent, each part checked on its own, with the core folder as a sibling (check:range, 2026-12-18).",
+          "rangeVerifiedOn": "2026-12-18",
+          "cellsFrom": "local tarball, packed from ui 99826f7",
+          "cellsRunOn": "2026-12-18",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": {
+            "sdk-57": "OK — Android 1216 modules, iOS 1217, web 781"
+          }
+        },
         "0.1.2": {
           "comment": "Published 2026-12-17 (npm dist-tag latest). rn-cli-0.89: scripts/run-cell.sh rn-cli-0.89 @rootnative/components@0.1.2, run locally on 2026-12-17, with the fixture on @rootnative/web-metro 0.2.3 (the first version that accepts React Native 0.89). Each assertion passed: range, peers, no-expo, and the Android, iOS and web bundles. The other three cells passed for the candidate of this version: see the entry 0.1.1+unreleased, and the compat runs of the release.",
           "cellsFrom": "published tarball, @rootnative/components@0.1.2 from the registry",
@@ -329,14 +340,25 @@
           }
         }
       },
-      "note": "Declares one SDK band per release line: SDK 58 from 0.0.0-alpha.29 on, SDK 57 from alpha.16 to alpha.28. The @rootnative/inertia floor moved to 0.0.20 with the band, so an SDK 57 app cannot pair alpha.29 with inertia 0.0.19. See the @rootnative/inertia note for why one range cannot admit both bands."
+      "note": "Declares one SDK band per release line: SDK 58 from 0.0.0-alpha.29 on, SDK 57 from alpha.16 to alpha.28. The @rootnative/inertia floor moved to 0.0.20 with the band, so an SDK 57 app cannot pair alpha.29 with inertia 0.0.19. See the @rootnative/inertia note for why one range cannot admit both bands. From the release after 0.1.2, one line accepts SDK 57, 58 and 59 again: each peer range is a union with one part for each SDK, and an SDK 57 app needs @rootnative/inertia 0.1.3 or later."
     },
     "@rootnative/core": {
       "oldestSupported": "sdk-57",
       "range": "OK for 0.0.4 as published (verified 2026-11-27); OK for 0.0.3 as published (verified 2026-11-26); OK for the alpha.29 candidate on the SDK 58 band (2026-10-23); OK on the SDK 57 band before it.",
-      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
+      "fixtures": ["sdk-57", "sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
       "newestSupported": "sdk-59",
       "verified": {
+        "0.1.2+unreleased": {
+          "comment": "The candidate after 0.1.2: ui main at 99826f7 (a part for SDK 57 in each peer range), built and packed on 2026-12-18. scripts/run-cell.sh ran the tarball on sdk-57, locally. install-peers added @rootnative/inertia 0.1.3, the first version that accepts SDK 57. The cell passed every assertion.",
+          "range": "OK — react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0 are internally consistent, each part checked on its own (check:range, 2026-12-18).",
+          "rangeVerifiedOn": "2026-12-18",
+          "cellsFrom": "local tarball, packed from ui 99826f7",
+          "cellsRunOn": "2026-12-18",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": {
+            "sdk-57": "OK — Android 1013 modules, iOS 1015, web 578"
+          }
+        },
         "0.1.2": {
           "comment": "Published 2026-12-17 (npm dist-tag latest). rn-cli-0.89: scripts/run-cell.sh rn-cli-0.89 @rootnative/core@0.1.2, run locally on 2026-12-17, with the fixture on @rootnative/web-metro 0.2.3 (the first version that accepts React Native 0.89). Each assertion passed: range, peers, no-expo, and the Android, iOS and web bundles. The other three cells passed for the candidate of this version: see the entry 0.1.1+unreleased, and the compat runs of the release.",
           "cellsFrom": "published tarball, @rootnative/core@0.1.2 from the registry",
@@ -430,8 +452,19 @@
       "oldestSupported": "sdk-58",
       "newestSupported": "sdk-59",
       "range": "OK for 0.0.4 as published (verified 2026-11-27).",
-      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
+      "fixtures": ["sdk-57", "sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
       "verified": {
+        "0.1.2+unreleased": {
+          "comment": "The candidate after 0.1.2: ui main at 99826f7 (a part for SDK 57 in each peer range), built and packed on 2026-12-18. scripts/run-cell.sh ran the tarball on sdk-57, locally, with the core tarball of the same build as a sibling. install-peers added @rootnative/inertia 0.1.3. The cell passed every assertion.",
+          "range": "OK — react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0 are internally consistent, each part checked on its own, with the core folder as a sibling (check:range, 2026-12-18).",
+          "rangeVerifiedOn": "2026-12-18",
+          "cellsFrom": "local tarball, packed from ui 99826f7",
+          "cellsRunOn": "2026-12-18",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": {
+            "sdk-57": "OK — Android 580 modules, iOS 582, web 180"
+          }
+        },
         "0.1.2": {
           "comment": "Published 2026-12-17 (npm dist-tag latest). rn-cli-0.89: scripts/run-cell.sh rn-cli-0.89 @rootnative/icons@0.1.2, run locally on 2026-12-17, with the fixture on @rootnative/web-metro 0.2.3 (the first version that accepts React Native 0.89). Each assertion passed: range, peers, no-expo, and the Android, iOS and web bundles. The other three cells passed for the candidate of this version: see the entry 0.1.1+unreleased, and the compat runs of the release.",
           "cellsFrom": "published tarball, @rootnative/icons@0.1.2 from the registry",

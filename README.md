@@ -213,7 +213,10 @@ claims `sdk-57` again, with a third part in each range. React needs a union
 too, `~19.2.3 || >=19.3.0 <20.0.0`: one range from 19.2.3 promises React
 19.2.3 with React Native 0.88, which needs React 19.3, and `check:range`
 rejects it. The candidate of `inertia` `dbadd6b` passed each assertion on
-`sdk-57` on a laptop.
+`sdk-57` on a laptop. `components`, `core` and `icons` claim `sdk-57` too,
+from the same day: their candidates of `ui` `99826f7` passed each assertion
+on a laptop, with `@rootnative/inertia` 0.1.3, the first version that
+accepts SDK 57.
 
 **Two bundle assertions, because one export never touches `dist`.** Metro
 follows the `react-native` export condition, and `inertia` points that at
