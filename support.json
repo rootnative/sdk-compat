@@ -1,6 +1,6 @@
 {
   "comment": "What the matrix has actually proven, not what a peer range claims. runtimes are read from each fixture's installed tree. `fixtures` is the set of cells a library claims to support: CI runs exactly those, so an unsupported SDK is a documented boundary rather than a red build. Update only from a green run.",
-  "lastVerified": "2026-12-17",
+  "lastVerified": "2026-12-18",
   "assertions": {
     "peers": "check-peers.mjs — every peer in the installed tree is satisfied",
     "no-expo": "check-no-expo.mjs — a fixture that isn't an Expo app has no expo and no expo-modules-core in its tree; n/a on an Expo app",
@@ -57,6 +57,17 @@
       "oldestSupported": "sdk-57",
       "newestSupported": "sdk-59",
       "verified": {
+        "0.1.2+unreleased": {
+          "comment": "The candidate after 0.1.2: inertia main at dbadd6b (a part for SDK 57 in each peer range of core), built and packed on 2026-12-18. scripts/run-cell.sh ran the core tarball on sdk-57, locally, and it passed every assertion. The other cells didn't change: CI runs them on the push of dbadd6b.",
+          "range": "OK — react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0, react-native-reanimated ~4.5.0 || ~4.7.0 || ~4.8.0, react-native-worklets ~0.10.0 || ~0.13.0 || ~0.14.0 are internally consistent, each part checked on its own (check:range, 2026-12-18).",
+          "rangeVerifiedOn": "2026-12-18",
+          "cellsFrom": "local tarball, packed from inertia dbadd6b",
+          "cellsRunOn": "2026-12-18",
+          "cellsRunBy": "scripts/run-cell.sh, local (macOS, node 24.14.1, yarn classic)",
+          "cells": {
+            "sdk-57": "OK — Android 1009 modules, iOS 1011, web 571"
+          }
+        },
         "0.1.2": {
           "comment": "Published 2026-12-17 (npm dist-tag latest). rn-cli-0.89: scripts/run-cell.sh rn-cli-0.89 @rootnative/inertia@0.1.2, run locally on 2026-12-17, with the fixture on @rootnative/web-metro 0.2.3 (the first version that accepts React Native 0.89). Each assertion passed: range, peers, no-expo, and the Android, iOS and web bundles. The other three cells passed for the candidate of this version: see the entry 0.1.1+unreleased, and the compat runs of the release.",
           "cellsFrom": "published tarball, @rootnative/inertia@0.1.2 from the registry",
@@ -192,8 +203,8 @@
         }
       },
       "range": "OK for 0.0.30 as published (verified 2026-11-26), for the 0.0.20 candidate on the SDK 58 band (2026-10-23), and for 0.0.12 and 0.0.11 as published on the SDK 57 band (2026-09-21 and 2026-09-09). NOT OK for 0.0.10, whose ranges predate the narrowing; see the verified entry for it.",
-      "fixtures": ["sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
-      "note": "Declares one SDK band per release line: SDK 58 from 0.0.20 on, SDK 57 from 0.0.11 to 0.0.19. Flat peer ranges resolve independently, so a range that admits both SDK 57 (React 19.2.3 + RN 0.86 + Reanimated 4.5 + worklets 0.10) and SDK 58 (React 19.3 + RN 0.88 + Reanimated 4.7 + worklets 0.13) also admits React 19.2.3 + RN 0.88 and worklets 0.10 + Reanimated 4.7, which cannot install; check:range rejects it. A consumer on SDK 57 installs 0.0.19. The same shape dropped SDK 54 at 0.0.11: a consumer on SDK 54 has no supported release, because 0.0.10 admits it only through a range that npm can reject. Supporting a second band honestly needs a second release line. From the release after 0.1.1, one line accepts two SDKs: each peer range is a union with one part for each SDK (react-native ~0.88.0 || ~0.89.0), and check:range reads each part, so the union admits no pair that can't install."
+      "fixtures": ["sdk-57", "sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
+      "note": "Declares one SDK band per release line: SDK 58 from 0.0.20 on, SDK 57 from 0.0.11 to 0.0.19. Flat peer ranges resolve independently, so a range that admits both SDK 57 (React 19.2.3 + RN 0.86 + Reanimated 4.5 + worklets 0.10) and SDK 58 (React 19.3 + RN 0.88 + Reanimated 4.7 + worklets 0.13) also admits React 19.2.3 + RN 0.88 and worklets 0.10 + Reanimated 4.7, which cannot install; check:range rejects it. A consumer on SDK 57 installs 0.0.19. The same shape dropped SDK 54 at 0.0.11: a consumer on SDK 54 has no supported release, because 0.0.10 admits it only through a range that npm can reject. Supporting a second band honestly needs a second release line. From the release after 0.1.1, one line accepts two SDKs: each peer range is a union with one part for each SDK (react-native ~0.88.0 || ~0.89.0), and check:range reads each part, so the union admits no pair that can't install. From the release after 0.1.2, the line accepts SDK 57 again, with a third part (react ~19.2.3 || >=19.3.0 <20.0.0, react-native ~0.86.0 || ~0.88.0 || ~0.89.0). Only core takes part in this matrix; -svg and -gradients accept SDK 57 too, and -gestures doesn't, because it needs Gesture Handler 3."
     },
     "@rootnative/components": {
       "oldestSupported": "sdk-57",

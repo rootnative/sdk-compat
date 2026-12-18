@@ -208,7 +208,12 @@ No library lists `lines` yet (2026-12-17): the output of today's
 `support.json` is the same 8 pairs as before. Since 2026-12-17, `inertia`, `components`, `core` and `icons` claim `sdk-59`
 and `rn-cli-0.89`. The `rn-cli-0.89` claims waited for `@rootnative/web-metro`
 0.2.3: version 0.2.2 declared `react-native >=0.88.0 <0.89.0`, so the peers
-check of that fixture failed on its own runtime.
+check of that fixture failed on its own runtime. Since 2026-12-18, `inertia`
+claims `sdk-57` again, with a third part in each range. React needs a union
+too, `~19.2.3 || >=19.3.0 <20.0.0`: one range from 19.2.3 promises React
+19.2.3 with React Native 0.88, which needs React 19.3, and `check:range`
+rejects it. The candidate of `inertia` `dbadd6b` passed each assertion on
+`sdk-57` on a laptop.
 
 **Two bundle assertions, because one export never touches `dist`.** Metro
 follows the `react-native` export condition, and `inertia` points that at
@@ -466,8 +471,8 @@ Step 6 of 6 — the matrix is complete and both libraries are green through it.
   passed on `sdk-57`. `support.json` records them. The same day, a
   `workflow_dispatch` of each of the four packages on `848a6ff` passed every
   cell in CI, `bundle:ios` included (47667346090, 47667350810, 47667355011,
-  47667358893). CI doesn't run `sdk-57`, because no library claims it, so its
-  two cells are laptop runs only.
+  47667358893). Until 2026-12-18, CI didn't run `sdk-57`, because no library
+  claimed it, so its two cells are laptop runs only.
 - **A runtime candidate since 2026-11-28.** `compat.yml` takes
   `runtime-artifact` and `fixtures`, for the gate of `web-metro` in `web`.
   `run-cell.sh --runtime` runs the same cell. With the `web` and `web-metro`
