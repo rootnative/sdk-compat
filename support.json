@@ -449,7 +449,7 @@
       }
     },
     "@rootnative/icons": {
-      "oldestSupported": "sdk-58",
+      "oldestSupported": "sdk-57",
       "newestSupported": "sdk-59",
       "range": "OK for 0.0.4 as published (verified 2026-11-27).",
       "fixtures": ["sdk-57", "sdk-58", "sdk-59", "rn-cli-0.88", "rn-cli-0.89"],
