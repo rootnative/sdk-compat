@@ -149,8 +149,10 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     # Reported but not blocking while a repository still has ranges to fix.
-    # The findings stay visible in the log either way.
-    continue-on-error: ${{ inputs.enforce-range == false }}
+    # The findings stay visible in the log either way. Only `workflow_call` has
+    # this input. On `schedule` and `workflow_dispatch` it is null, and
+    # `null == false` is true in an expression, so compare the JSON text.
+    continue-on-error: ${{ toJSON(inputs.enforce-range) == 'false' }}
     strategy:
       fail-fast: false
       matrix:
