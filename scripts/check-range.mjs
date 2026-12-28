@@ -34,7 +34,9 @@
  * peers of the tarball in place of the newest version on npm.
  *
  * Usage: node scripts/check-range.mjs [--sibling <tarball>]... <name>@<version> [...]
- * Exit 0 when every declared range is internally consistent, 1 otherwise.
+ * Exit 0 when every declared range is internally consistent, 1 otherwise. A
+ * spec that can't be checked, because npm fails or a peer has no version, is
+ * a failure too.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -56,16 +58,30 @@ if (specs.length === 0 || siblingPaths.includes(undefined)) {
   process.exit(1)
 }
 
-const npm = (args) => {
+/** With `--json`, npm writes the reason of a failure to stdout. */
+const npmFailure = (error) => {
   try {
-    const out = execFileSync('npm', [...args, '--json'], {
+    return JSON.parse(error.stdout).error.summary
+  } catch {
+    return error.message
+  }
+}
+
+/**
+ * Null means that npm answered and the field is empty: a package with no
+ * peers. No answer throws, so it can't read as "no peers" and pass.
+ */
+const npm = (args) => {
+  let out
+  try {
+    out = execFileSync('npm', [...args, '--json'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     })
-    return out.trim() ? JSON.parse(out) : null
-  } catch {
-    return null
+  } catch (error) {
+    throw new Error(`npm ${args.join(' ')}: ${npmFailure(error)}`)
   }
+  return out.trim() ? JSON.parse(out) : null
 }
 
 /**
@@ -75,8 +91,7 @@ const npm = (args) => {
  * its peers are always resolved from the registry.
  */
 const isLocal = (spec) =>
-  (spec.endsWith('.tgz') || spec.startsWith('.') || spec.startsWith('/')) &&
-  existsSync(spec)
+  spec.endsWith('.tgz') || spec.startsWith('.') || spec.startsWith('/')
 
 const localManifest = (spec) => {
   if (statSync(spec).isDirectory()) {
@@ -128,7 +143,7 @@ const floorOf = (range) => semver.minVersion(range)?.version
 // The packages that release with the candidate, by name.
 const siblings = new Map()
 for (const path of siblingPaths) {
-  if (!isLocal(path)) {
+  if (!isLocal(path) || !existsSync(path)) {
     console.error(`no such sibling tarball or folder: ${path}`)
     process.exit(1)
   }
@@ -136,9 +151,8 @@ for (const path of siblingPaths) {
   siblings.set(manifest.name, manifest)
 }
 
-let failed = false
-
-for (const spec of specs) {
+/** Prints the audit of one spec. True when its ranges are consistent. */
+const audit = (spec) => {
   const declared = peersOf(spec)
   const label = isLocal(spec)
     ? `${localManifest(spec).name}@${localManifest(spec).version}`
@@ -147,13 +161,14 @@ for (const spec of specs) {
 
   if (Object.keys(declared).length === 0) {
     console.log('  no peerDependencies')
-    continue
+    return true
   }
   for (const [dep, range] of Object.entries(declared)) {
     console.log(`  declares ${dep} "${range}"`)
   }
 
   const problems = []
+  let unchecked = 0
 
   for (const [dep, range] of Object.entries(declared)) {
     if (range === '*') continue
@@ -161,6 +176,7 @@ for (const spec of specs) {
     // The newest choice of each part, and what it demands of the other peers
     // that we also declare.
     const choices = []
+    const unresolved = []
     for (const part of partsOf(range)) {
       const sibling = siblings.get(dep)
       if (sibling && semver.satisfies(sibling.version, part)) {
@@ -174,6 +190,19 @@ for (const spec of specs) {
       const newest = newestSatisfying(dep, part)
       if (newest)
         choices.push({ part, newest, peers: peersOf(`${dep}@${newest}`) })
+      else unresolved.push(part)
+    }
+    if (choices.length === 0) {
+      throw new Error(
+        `${dep} "${range}" admits no stable version up to \`latest\` on npm`,
+      )
+    }
+    // One part can be ahead of `latest`: the runtime of a beta SDK.
+    for (const part of unresolved) {
+      console.log(
+        `  unchecked ${dep} "${part}": no stable version up to \`latest\` on npm`,
+      )
+      unchecked += 1
     }
 
     const subs = new Set(choices.flatMap((c) => Object.keys(c.peers)))
@@ -235,11 +264,14 @@ for (const spec of specs) {
   }
 
   if (problems.length === 0) {
-    console.log('  OK — declared ranges are internally consistent')
-    continue
+    console.log(
+      unchecked === 0
+        ? '  OK — declared ranges are internally consistent'
+        : `  OK, except ${unchecked} unchecked part(s) — the other ranges are internally consistent`,
+    )
+    return true
   }
 
-  failed = true
   console.log(`\n  ${problems.length} over-promise(s):`)
   for (const p of problems) {
     console.log(
@@ -248,6 +280,17 @@ for (const spec of specs) {
         `    ${p.sub} "${p.subRange}" — excluding ${p.floor}.\n` +
         `    A consumer on ${p.sub} ${p.floor} cannot install ${label}.`,
     )
+  }
+  return false
+}
+
+let failed = false
+for (const spec of specs) {
+  try {
+    if (!audit(spec)) failed = true
+  } catch (error) {
+    failed = true
+    console.log(`\n  NOT CHECKED — ${spec}: ${error.message}`)
   }
 }
 

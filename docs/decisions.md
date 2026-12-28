@@ -39,6 +39,14 @@ declare for the same package. Where it is stricter than we are, we over-promise.
 untagged placeholders — `react-native@1000.0.0` is real and satisfies
 `>=0.81.0` — which would otherwise dominate every comparison.
 
+**A range that can't be checked fails.** The check used to read each npm
+error as "no peers", so a registry that was down, a version that doesn't
+exist, or a wrong tarball path printed "OK" and exited 0. Now each of them
+prints "NOT CHECKED" with the reason and exits 1, and so does a peer whose
+range admits no stable version. One part of a union can be ahead of `latest`,
+such as the runtime of a beta SDK. That part prints "unchecked", and the
+other parts decide the result.
+
 **A range for more than one SDK is a union, and `check:range` reads each
 part.** Each Reanimated minor takes one Worklets minor, so no single range
 covers two SDKs: Reanimated `>=4.7.0 <4.9.0` with Worklets `>=0.13.0 <0.15.0`
