@@ -19,12 +19,20 @@ opaque resolver dump.
 
 **A suppressed peer stays visible.** `peer-exceptions.json` holds unmet peers
 that are known not to break a cell, and every entry must carry the evidence that
-justified it. Suppressed peers are printed on each run rather than hidden, so a
-stale exception cannot rot unnoticed. The first entry is
+justified it. An exception excuses only a missing peer, never one of the wrong
+version, and only in the fixtures that its `seen` lists: the evidence is about
+those. Suppressed peers are printed on each run rather than hidden, and an
+exception that matches nothing in such a fixture prints as stale. The first
+entry is
 `react-native-worklets` -> `@react-native/metro-config`: worklets 0.10.1 added
 that peer without marking it optional, and Expo apps use `@expo/metro-config`
-instead, so it is legitimately absent. SDK 57 (worklets 0.10.1) and SDK 58
-(worklets 0.13.0) both bundle green without it.
+instead, so it is legitimately absent. SDK 57 (worklets 0.10.1), SDK 58
+(worklets 0.13.0) and SDK 59 (worklets 0.14.1) all bundle green without it.
+
+**A nested copy is checked too.** Yarn puts a second version of a package under
+the package that needs it. `check-peers.mjs` reads those folders, and resolves
+each peer as Node does, from the folder of the package up to the fixture. It
+used to read the top folder only, so a conflict in a nested copy passed.
 
 **A pinned fixture cannot catch a bad peer *range*, so `check:range` does it
 statically.** Every fixture pins one internally consistent SDK, so an
