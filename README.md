@@ -36,20 +36,34 @@ other — every fixture owns its lockfile and resolves its own runtime.
 
 ## Running one cell
 
-    yarn install                                  # once, at the repo root
-    cd fixtures/sdk-57
-    yarn install --frozen-lockfile                # the pinned SDK runtime
-    yarn add @rootnative/inertia@0.0.12           # the candidate
-    cd ../.. && yarn check:peers fixtures/sdk-57  # assertion 1
-    yarn check:no-expo fixtures/sdk-57            # assertion 2, skips an Expo app
-    cd fixtures/sdk-57 && yarn bundle             # assertion 3
+    yarn install                                              # once, at the repo root
+    scripts/run-cell.sh sdk-58 @rootnative/inertia@latest     # a version on npm
+    scripts/run-cell.sh sdk-58 path/to/candidate.tgz          # a build from `npm pack`
+
+The script runs the same steps as CI, in the same order. A bad range fails the
+run at the end. Any other failure stops it at once.
+
+1. It audits the declared range of the candidate.
+2. It installs the runtime of the fixture, then the candidate and its peers.
+3. It points the entry of the fixture (`candidate.ts`) at the candidate.
+4. It checks the peers, and that a fixture with no Expo stays without it.
+5. It bundles the app for Android, iOS and the web, and prints the number of
+   modules in each bundle.
+
+Don't run the steps by hand. In git, `candidate.ts` imports nothing, so without
+step 3 the bundle passes and holds no code of the library.
+
+A package that releases with the candidate goes after it, as one more tarball.
+The comment at the top of [run-cell.sh](scripts/run-cell.sh) has an example of
+each form.
 
 A fixture pins the **runtime** (an Expo SDK, or a React Native version) and
-nothing else. The library under test is
-never a fixture dependency — the runner installs it on top, so one fixture
-serves every library and every candidate version. `yarn add` writes the
-candidate into `package.json` and `yarn.lock`; that is fine in an ephemeral CI
-checkout, but those two files must stay runtime-only in git.
+nothing else. The library under test is never a fixture dependency: the runner
+installs it on top, so one fixture serves every library and every candidate
+version. A run writes the candidate into `package.json`, `yarn.lock` and
+`candidate.ts`. Those three files must stay runtime-only in git, so the script
+restores them at the end. If you stop a run hard, check `git status` before you
+commit.
 
 ## CI
 
@@ -118,7 +132,7 @@ with fixture lockfiles deleted, across every library in `support.json`.
 Jobs: `prepare` builds the matrix from the cells each library claims in
 `support.json`, so adding a fixture needs no workflow edit — add the directory
 and claim it. `range` audits the declared range once per package; `cell` runs
-the four tree assertions per fixture, with `fail-fast: false` because the shape
+the tree checks per fixture, with `fail-fast: false` because the shape
 of the failure across fixtures is the result.
 
 A library that claims no `fixtures` is an error, not a fallback to every
